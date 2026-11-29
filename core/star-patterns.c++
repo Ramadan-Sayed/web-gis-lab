@@ -2517,14 +2517,60 @@ static int rose_next_prime(int *p) {
         if (ok) return val;
     }
 }
+// style: 1 = Star (*), 2 = Prime, 3 = Palindrome ('A'..)
+// filled: 0 = Petal outline, 1 = Filled petals
+void polar_rose_pattern() {
+    int radius, petals_k, style, filled;
+    printf("Enter outer radius (e.g. 8): ");
+    scanf("%d", &radius);
+    printf("Enter petal factor k (e.g. 2 or 3): ");
+    scanf("%d", &petals_k);
+    printf("Choose style (1: Star, 2: Prime, 3: Palindrome): ");
+    scanf("%d", &style);
+    printf("Style mode (0: Outline, 1: Filled): ");
+    scanf("%d", &filled);
 
+    if (radius < 1) radius = 5;
+    if (petals_k < 1) petals_k = 2;
+
+    int prime_val = 2;
+
+    for (int i = 0; i <= 2 * radius; i++) {
+        for (int j = 0; j <= 2 * radius; j++) {
+            double x = (double)(i - radius);
+            double y = (double)(j - radius);
+
+            // المسافة المصححة لأبعاد أحرف الـ Console والزاوية القطبية
+            double dist = sqrt(x * x * 2.0 + y * y);
+            double theta = atan2(x, y);
+            double target_r = radius * fabs(cos(petals_k * theta));
+
+            int in_rose = filled ? (dist <= target_r + 0.35) : (fabs(dist - target_r) <= 0.45);
+
+            if (in_rose) {
+                if (style == 1) {
+                    printf("%-3c", '*');
+                } else if (style == 2) {
+                    printf("%-3d", rose_next_prime(&prime_val));
+                } else if (style == 3) {
+                    int radial_dist = (int)round(dist);
+                    int offset = radius - radial_dist;
+                    if (offset < 0) offset = 0;
+                    if (offset > 25) offset = 25;
+                    printf("%-3c", 'A' + offset);
+                } else {
+                    printf("%-3c", '*');
+                }
+            } else {
+                printf("   ");
+            }
+        }
+        printf("\n");
+    }
+}
 
 int main(){   
-    int q;
-    printf("Enter a number: ");
-    scanf("%d",&q);
-
-    rose_next_prime(&q);
+    polar_rose_pattern();
 
     
 
