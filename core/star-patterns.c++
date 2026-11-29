@@ -2472,9 +2472,39 @@ void quadrant_pattern() {
     }
 }
 
+void framed_circle_pattern() {
+    int radius;
+    printf("Enter radius: ");
+    scanf("%d", &radius);
+
+    int size = 2 * radius;
+
+    for (int i = 0; i <= size; i++) {
+        for (int j = 0; j <= size; j++) {
+            double x = i - radius;
+            double y = j - radius;
+            double dist = sqrt(x * x * 2.0 + y * y);
+
+            int is_border = (i == 0 || i == size || j == 0 || j == size);
+            int is_circle = (fabs(dist - radius) <= 0.35);
+            int is_diag   = (i == j || (i + j) == size);
+
+            if (is_border) {
+                printf("%-3c", '#');
+            } else if (is_circle) {
+                printf("%-3c", '*');
+            } else if (is_diag) {
+                printf("%-3c", '+');
+            } else {
+                printf("   ");
+            }
+        }
+        printf("\n");
+    }
+}
 
 int main(){   
-    quadrant_pattern();
+    framed_circle_pattern();
 
     
 
