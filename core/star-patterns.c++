@@ -1682,7 +1682,48 @@ void palindrome_concentric_circles(){
         printf("\n");
     }
 }
+void hourglass_palindrome() {
+    int n;
+    printf("Enter an odd number for height: ");
+    scanf("%d", &n);
 
+    if (n < 1) n = 5;
+    if (n % 2 == 0) n++;
+
+    int half = n / 2;
+
+    // النصف العلوي: يتناقص للداخل
+    for (int i = 0; i <= half; i++) {
+        for (int s = 0; s < i; s++) {
+            printf("  ");
+        }
+        int cells = 2 * (half - i) + 1;
+        int mid = cells / 2;
+        for (int j = 0; j < cells; j++) {
+            int offset = mid - abs(j - mid);
+            if (offset < 0) offset = 0;
+            if (offset > 25) offset = 25;
+            printf("%-3c", 'A' + offset);
+        }
+        printf("\n");
+    }
+
+    // النصف السفلي: يتوسع للخارج
+    for (int i = half - 1; i >= 0; i--) {
+        for (int s = 0; s < i; s++) {
+            printf("  ");
+        }
+        int cells = 2 * (half - i) + 1;
+        int mid = cells / 2;
+        for (int j = 0; j < cells; j++) {
+            int offset = mid - abs(j - mid);
+            if (offset < 0) offset = 0;
+            if (offset > 25) offset = 25;
+            printf("%-3c", 'A' + offset);
+        }
+        printf("\n");
+    }
+}
 
 
 bool is_prime(int n){
@@ -2679,7 +2720,7 @@ void hourglass_star() {
 
 
 int main(){   
-    hourglass_prime();
+    hourglass_palindrome();
 
     
 
