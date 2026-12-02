@@ -2297,6 +2297,46 @@ void hybrid_circle_compass_grid(){
         printf("\n");
     }
 }
+void hourglass_prime() {
+    int n, x=2;
+    printf("Enter an odd number for height: ");
+    scanf("%d", &n);
+    if (n % 2 == 0) n++;
+
+    int half = n / 2;
+
+    // النصف العلوي: يتناقص للداخل
+    for (int i = 0; i <= half; i++) {
+        for (int s = 0; s < i; s++) {
+            printf("  ");
+        }
+        int stars = 2 * (half - i) + 1;
+        for (int j = 0; j < stars; j++) {
+            while (!is_prime(x)) 
+                        x++;
+            printf("%d  ", x);
+            x++;
+        }
+        printf("\n");
+    }
+
+    // النصف السفلي: يتوسع للخارج
+    for (int i = half - 1; i >= 0; i--) {
+        for (int s = 0; s < i; s++) {
+            printf("  ");
+        }
+        int stars = 2 * (half - i) + 1;
+        for (int j = 0; j < stars; j++) {
+            while (!is_prime(x)) 
+                        x++;
+            printf("%d  ", x);
+            x++;
+        }
+        printf("\n");
+    }
+}
+
+
 
 static int next_prime_from(int *p) {
     while (1) {
@@ -2639,7 +2679,7 @@ void hourglass_star() {
 
 
 int main(){   
-    hourglass_star();
+    hourglass_prime();
 
     
 
