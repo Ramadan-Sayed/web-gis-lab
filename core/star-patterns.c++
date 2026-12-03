@@ -2703,7 +2703,6 @@ static int spiral_next_prime(int *p) {
     }
 }
 
-
 void pascal_triangle_pattern(){
     int n;
     printf("Enter number of rows: ");
@@ -2755,10 +2754,75 @@ void hourglass_star() {
     }
 }
 
+static int zigzag_next_prime(int *p) {
+    while (1) {
+        int val = (*p)++;
+        if (val < 2) continue;
+        int ok = 1;
+        for (int d = 2; d <= val / d; d++) {
+            if (val % d == 0) {
+                ok = 0;
+                break;
+            }
+        }
+        if (ok) return val;
+    }
+}
+
+// style: 1 = Star (*), 2 = Binary (0/1), 3 = Prime, 4 = Palindrome ('A'..)
+void zigzag_maze_pattern() {
+    int height, cycles, style;
+    printf("Enter zigzag height (e.g. 5): ");
+    scanf("%d", &height);
+    printf("Enter number of zigzag cycles (e.g. 3): ");
+    scanf("%d", &cycles);
+    printf("Choose style (1: Star, 2: Binary, 3: Prime, 4: Palindrome): ");
+    scanf("%d", &style);
+
+    if (height < 2) height = 4;
+    if (cycles < 1) cycles = 2;
+
+    int period = 2 * (height - 1);
+    int width = cycles * period;
+    int prime_val = 2;
+    int bin_val = 1;
+
+    for (int i = 0; i < height; i++) {
+        for (int j = 0; j <= width; j++) {
+            int pos = j % period;
+            int target_row = (pos < height) ? pos : (period - pos);
+
+            if (i == target_row) {
+                if (style == 1) {
+                    printf("%-3c", '*');
+                } else if (style == 2) {
+                    printf("%-3d", bin_val);
+                    bin_val = !bin_val;
+                } else if (style == 3) {
+                    printf("%-3d", zigzag_next_prime(&prime_val));
+                } else if (style == 4) {
+                    int mid = height / 2;
+                    int offset = mid - abs(i - mid);
+                    if (offset < 0) offset = 0;
+                    if (offset > 25) offset = 25;
+                    printf("%-3c", 'A' + offset);
+                } else {
+                    printf("%-3c", '*');
+                }
+            } else {
+                printf("   ");
+            }
+        }
+        if (style == 2) {
+            bin_val = i % 2;
+        }
+        printf("\n");
+    }
+}
 
 
 int main(){   
-    hourglass_binary();
+    zigzag_maze_pattern();
 
     
 
