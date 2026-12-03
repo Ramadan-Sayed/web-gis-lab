@@ -1137,7 +1137,45 @@ void binary_concentric_circles(){
         printf("\n");
     }
 }
+void hourglass_binary() {
+    int n, a = 1;
+    printf("Enter an odd number for height: ");
+    scanf("%d", &n);
 
+    if (n < 1) n = 5;
+    if (n % 2 == 0) n++;
+
+    int half = n / 2;
+
+    // النصف العلوي: يتناقص للداخل
+    for (int i = 0; i <= half; i++) {
+        for (int s = 0; s < i; s++) {
+            printf("  ");
+        }
+        int cells = 2 * (half - i) + 1;
+        for (int j = 0; j < cells; j++) {
+            printf("%-3d", a);
+            a = !a;
+        }
+        a = i % 2;
+        printf("\n");
+    }
+
+    // النصف السفلي: يتوسع للخارج
+    a = 1;
+    for (int i = half - 1; i >= 0; i--) {
+        for (int s = 0; s < i; s++) {
+            printf("  ");
+        }
+        int cells = 2 * (half - i) + 1;
+        for (int j = 0; j < cells; j++) {
+            printf("%-3d", a);
+            a = !a;
+        }
+        a = i % 2;
+        printf("\n");
+    }
+}
 
 
 void palindrome_triangle(){
@@ -2720,7 +2758,7 @@ void hourglass_star() {
 
 
 int main(){   
-    hourglass_palindrome();
+    hourglass_binary();
 
     
 
