@@ -2820,9 +2820,69 @@ void zigzag_maze_pattern() {
     }
 }
 
+static int manhattan_next_prime(int *p) {
+    while (1) {
+        int val = (*p)++;
+        if (val < 2) continue;
+        int ok = 1;
+        for (int d = 2; d <= val / d; d++) {
+            if (val % d == 0) {
+                ok = 0;
+                break;
+            }
+        }
+        if (ok) return val;
+    }
+}
+
+// style: 1 = Star (*), 2 = Binary (0/1), 3 = Prime, 4 = Palindrome ('A'..)
+void manhattan_diamond_grid() {
+    int size, max_layer, style;
+    printf("Enter odd grid size (e.g. 9): ");
+    scanf("%d", &size);
+    printf("Enter max diamond layer (or 0 for full grid): ");
+    scanf("%d", &max_layer);
+    printf("Choose style (1: Star, 2: Binary, 3: Prime, 4: Palindrome): ");
+    scanf("%d", &style);
+
+    if (size < 3) size = 7;
+    if (size % 2 == 0) size++;
+
+    int center = size / 2;
+    if (max_layer <= 0 || max_layer > center) {
+        max_layer = center;
+    }
+
+    int prime_val = 2;
+
+    for (int i = 0; i < size; i++) {
+        for (int j = 0; j < size; j++) {
+            int dist = abs(i - center) + abs(j - center);
+
+            if (dist <= max_layer) {
+                if (style == 1) {
+                    printf("%-3c", '*');
+                } else if (style == 2) {
+                    printf("%-3d", (dist % 2 == 0) ? 1 : 0);
+                } else if (style == 3) {
+                    printf("%-3d", manhattan_next_prime(&prime_val));
+                } else if (style == 4) {
+                    int letter_idx = dist;
+                    if (letter_idx > 25) letter_idx = 25;
+                    printf("%-3c", 'A' + letter_idx);
+                } else {
+                    printf("%-3c", '*');
+                }
+            } else {
+                printf("   ");
+            }
+        }
+        printf("\n");
+    }
+}
 
 int main(){   
-    zigzag_maze_pattern();
+     manhattan_diamond_grid();
 
     
 
