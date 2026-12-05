@@ -2881,8 +2881,74 @@ void manhattan_diamond_grid() {
     }
 }
 
+static int tunnel_next_prime(int *p) {
+    while (1) {
+        int val = (*p)++;
+        if (val < 2) continue;
+        int ok = 1;
+        for (int d = 2; d <= val / d; d++) {
+            if (val % d == 0) {
+                ok = 0;
+                break;
+            }
+        }
+        if (ok) return val;
+    }
+}
+
+// style: 1 = Star (*), 2 = Binary (0/1), 3 = Prime, 4 = Palindrome ('A'..)
+void nested_frames_tunnel() {
+    int size, step, style;
+    printf("Enter odd frame size (e.g. 11): ");
+    scanf("%d", &size);
+    printf("Enter frame spacing step (e.g. 1): ");
+    scanf("%d", &step);
+    printf("Choose style (1: Star, 2: Binary, 3: Prime, 4: Palindrome): ");
+    scanf("%d", &style);
+
+    if (size < 3) size = 9;
+    if (size % 2 == 0) size++;
+    if (step < 1) step = 1;
+
+    int prime_val = 2;
+
+    for (int i = 0; i < size; i++) {
+        for (int j = 0; j < size; j++) {
+            int top_d = i;
+            int left_d = j;
+            int bottom_d = (size - 1) - i;
+            int right_d = (size - 1) - j;
+
+            int min_d = top_d;
+            if (left_d < min_d) min_d = left_d;
+            if (bottom_d < min_d) min_d = bottom_d;
+            if (right_d < min_d) min_d = right_d;
+
+            if (min_d % step == 0) {
+                int frame_idx = min_d / step;
+                if (style == 1) {
+                    printf("%-3c", '*');
+                } else if (style == 2) {
+                    printf("%-3d", (frame_idx % 2 == 0) ? 1 : 0);
+                } else if (style == 3) {
+                    printf("%-3d", tunnel_next_prime(&prime_val));
+                } else if (style == 4) {
+                    int letter_idx = frame_idx;
+                    if (letter_idx > 25) letter_idx = 25;
+                    printf("%-3c", 'A' + letter_idx);
+                } else {
+                    printf("%-3c", '*');
+                }
+            } else {
+                printf("   ");
+            }
+        }
+        printf("\n");
+    }
+}
+
 int main(){   
-     manhattan_diamond_grid();
+    nested_frames_tunnel();
 
     
 
