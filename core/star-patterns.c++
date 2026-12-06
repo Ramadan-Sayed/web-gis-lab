@@ -3020,10 +3020,75 @@ void pinwheel_blades_pattern() {
     }
 }
 
+static int checker_next_prime(int *p) {
+    while (1) {
+        int val = (*p)++;
+        if (val < 2) continue;
+        int ok = 1;
+        for (int d = 2; d <= val / d; d++) {
+            if (val % d == 0) {
+                ok = 0;
+                break;
+            }
+        }
+        if (ok) return val;
+    }
+}
+
+// style: 1 = Star (*), 2 = Binary (0/1), 3 = Prime, 4 = Palindrome ('A'..)
+void checkerboard_blocks_grid() {
+    int rows, cols, block_size, style;
+    printf("Enter number of rows (e.g. 12): ");
+    scanf("%d", &rows);
+    printf("Enter number of columns (e.g. 12): ");
+    scanf("%d", &cols);
+    printf("Enter block size (e.g. 3): ");
+    scanf("%d", &block_size);
+    printf("Choose style (1: Star, 2: Binary, 3: Prime, 4: Palindrome): ");
+    scanf("%d", &style);
+
+    if (rows < 2) rows = 12;
+    if (cols < 2) cols = 12;
+    if (block_size < 1) block_size = 2;
+
+    int prime_val = 2;
+
+    for (int i = 0; i < rows; i++) {
+        int bi = i / block_size;
+        for (int j = 0; j < cols; j++) {
+            int bj = j / block_size;
+            int active_block = ((bi + bj) % 2 == 0);
+
+            if (active_block) {
+                if (style == 1) {
+                    printf("%-3c", '*');
+                } else if (style == 2) {
+                    int local_parity = ((i % block_size) + (j % block_size)) % 2;
+                    printf("%-3d", local_parity == 0 ? 1 : 0);
+                } else if (style == 3) {
+                    printf("%-3d", checker_next_prime(&prime_val));
+                } else if (style == 4) {
+                    int mid = block_size / 2;
+                    int offset = mid - abs((j % block_size) - mid);
+                    if (offset < 0) offset = 0;
+                    if (offset > 25) offset = 25;
+                    printf("%-3c", 'A' + offset);
+                } else {
+                    printf("%-3c", '*');
+                }
+            } else {
+                printf("   ");
+            }
+        }
+        printf("\n");
+    }
+}
+
+
 
 
 int main(){   
-    pinwheel_blades_pattern();
+    checkerboard_blocks_grid();
 
     
 
