@@ -2947,8 +2947,83 @@ void nested_frames_tunnel() {
     }
 }
 
+static int pinwheel_next_prime(int *p) {
+    while (1) {
+        int val = (*p)++;
+        if (val < 2) continue;
+        int ok = 1;
+        for (int d = 2; d <= val / d; d++) {
+            if (val % d == 0) {
+                ok = 0;
+                break;
+            }
+        }
+        if (ok) return val;
+    }
+}
+
+// style: 1 = Star (*), 2 = Binary (0/1), 3 = Prime, 4 = Palindrome ('A'..)
+void pinwheel_blades_pattern() {
+    int size, blade_len, style;
+    printf("Enter odd grid size (e.g. 11): ");
+    scanf("%d", &size);
+    printf("Enter blade length from center (e.g. 4): ");
+    scanf("%d", &blade_len);
+    printf("Choose style (1: Star, 2: Binary, 3: Prime, 4: Palindrome): ");
+    scanf("%d", &style);
+
+    if (size < 5) size = 11;
+    if (size % 2 == 0) size++;
+
+    int center = size / 2;
+    if (blade_len < 1 || blade_len > center) {
+        blade_len = center;
+    }
+
+    int prime_val = 2;
+    int bin_val = 1;
+
+    for (int i = 0; i < size; i++) {
+        for (int j = 0; j < size; j++) {
+            int di = i - center;
+            int dj = j - center;
+            int abs_i = abs(di);
+            int abs_j = abs(dj);
+
+            // أذرع مائلة بزاوية 45 درجة مع انحناء خفيف نحو الشفرة
+            int is_blade = ((abs_i == abs_j && abs_i <= blade_len) ||
+                            (abs_i <= blade_len && dj == (di > 0 ? 1 : -1) * (abs_i / 2)));
+
+            if (is_blade) {
+                if (style == 1) {
+                    printf("%-3c", '*');
+                } else if (style == 2) {
+                    printf("%-3d", bin_val);
+                    bin_val = !bin_val;
+                } else if (style == 3) {
+                    printf("%-3d", pinwheel_next_prime(&prime_val));
+                } else if (style == 4) {
+                    int step_val = (abs_i > abs_j) ? abs_i : abs_j;
+                    if (step_val > 25) step_val = 25;
+                    printf("%-3c", 'A' + step_val);
+                } else {
+                    printf("%-3c", '*');
+                }
+            } else {
+                printf("   ");
+            }
+        }
+        if (style == 2) {
+            bin_val = i % 2;
+        }
+        printf("\n");
+    }
+}
+
+
+
 int main(){   
-    nested_frames_tunnel();
+    pinwheel_blades_pattern();
 
     
 
