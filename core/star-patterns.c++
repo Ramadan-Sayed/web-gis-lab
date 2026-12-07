@@ -3148,9 +3148,72 @@ void butterfly_wings_pattern() {
     }
 }
 
+static int radar_next_prime(int *p) {
+    while (1) {
+        int val = (*p)++;
+        if (val < 2) continue;
+        int ok = 1;
+        for (int d = 2; d <= val / d; d++) {
+            if (val % d == 0) {
+                ok = 0;
+                break;
+            }
+        }
+        if (ok) return val;
+    }
+}
+
+// style: 1 = Star (*), 2 = Binary (0/1), 3 = Prime, 4 = Palindrome ('A'..)
+void radial_spokes_radar() {
+    int radius, style;
+    printf("Enter radar radius (e.g. 6): ");
+    scanf("%d", &radius);
+    printf("Choose style (1: Star, 2: Binary, 3: Prime, 4: Palindrome): ");
+    scanf("%d", &style);
+
+    if (radius < 2) radius = 6;
+
+    int size = 2 * radius + 1;
+    int prime_val = 2;
+
+    for (int i = 0; i < size; i++) {
+        for (int j = 0; j < size; j++) {
+            int di = i - radius;
+            int dj = j - radius;
+            int abs_i = abs(di);
+            int abs_j = abs(dj);
+
+            int is_center = (di == 0 && dj == 0);
+            int is_spoke = (di == 0 || dj == 0 || abs_i == abs_j);
+
+            if (is_center) {
+                printf("%-3c", '+');
+            } else if (is_spoke) {
+                int step_dist = (abs_i > abs_j) ? abs_i : abs_j;
+                if (style == 1) {
+                    printf("%-3c", '*');
+                } else if (style == 2) {
+                    printf("%-3d", (step_dist % 2 == 0) ? 1 : 0);
+                } else if (style == 3) {
+                    printf("%-3d", radar_next_prime(&prime_val));
+                } else if (style == 4) {
+                    int idx = step_dist;
+                    if (idx > 25) idx = 25;
+                    printf("%-3c", 'A' + idx);
+                } else {
+                    printf("%-3c", '*');
+                }
+            } else {
+                printf("   ");
+            }
+        }
+        printf("\n");
+    }
+}
+
 
 int main(){   
-    butterfly_wings_pattern();
+    radial_spokes_radar();
 
     
 
