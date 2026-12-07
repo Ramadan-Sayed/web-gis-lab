@@ -3085,10 +3085,72 @@ void checkerboard_blocks_grid() {
 }
 
 
+static int butterfly_next_prime(int *p) {
+    while (1) {
+        int val = (*p)++;
+        if (val < 2) continue;
+        int ok = 1;
+        for (int d = 2; d <= val / d; d++) {
+            if (val % d == 0) {
+                ok = 0;
+                break;
+            }
+        }
+        if (ok) return val;
+    }
+}
+
+// style: 1 = Star (*), 2 = Binary (0/1), 3 = Prime, 4 = Palindrome ('A'..)
+void butterfly_wings_pattern() {
+    int n, style;
+    printf("Enter wing half-height (e.g. 5): ");
+    scanf("%d", &n);
+    printf("Choose style (1: Star, 2: Binary, 3: Prime, 4: Palindrome): ");
+    scanf("%d", &style);
+
+    if (n < 2) n = 5;
+
+    int total_rows = 2 * n - 1;
+    int total_cols = 2 * n;
+    int prime_val = 2;
+    int bin_val = 1;
+
+    for (int i = 0; i < total_rows; i++) {
+        int wing_width = (i < n) ? (i + 1) : (total_rows - i);
+
+        for (int j = 0; j < total_cols; j++) {
+            int in_left_wing = (j < wing_width);
+            int in_right_wing = (j >= total_cols - wing_width);
+
+            if (in_left_wing || in_right_wing) {
+                if (style == 1) {
+                    printf("%-3c", '*');
+                } else if (style == 2) {
+                    printf("%-3d", bin_val);
+                    bin_val = !bin_val;
+                } else if (style == 3) {
+                    printf("%-3d", butterfly_next_prime(&prime_val));
+                } else if (style == 4) {
+                    int dist_from_edge = in_left_wing ? j : (total_cols - 1 - j);
+                    if (dist_from_edge > 25) dist_from_edge = 25;
+                    printf("%-3c", 'A' + dist_from_edge);
+                } else {
+                    printf("%-3c", '*');
+                }
+            } else {
+                printf("   ");
+            }
+        }
+        if (style == 2) {
+            bin_val = i % 2;
+        }
+        printf("\n");
+    }
+}
 
 
 int main(){   
-    checkerboard_blocks_grid();
+    butterfly_wings_pattern();
 
     
 
