@@ -3244,9 +3244,40 @@ void plusMinus(int arr_count, int* arr) {
     printf("%.6f\n", (double)zero_count / arr_count);
 }
 
+void concentric_decreasing_numbers_pattern() {
+    int n, i, j, size,
+    top, left, bottom, right, min_dist;
+    printf("Enter a number: ");
+    if (scanf("%d", &n) != 1) {
+        return;
+    }
+    if (n < 1) 
+        n = 4;
+
+    size = 2 * n - 1;
+
+    for (i = 0; i < size; i++) {
+        for (j = 0; j < size; j++) {
+            top = i;
+            left = j;
+            bottom = (size - 1) - i;
+            right = (size - 1) - j;
+
+            min_dist = top;
+            if (left < min_dist) min_dist = left;
+            if (bottom < min_dist) min_dist = bottom;
+            if (right < min_dist) min_dist = right;
+
+            printf("%d ", n - min_dist);
+        }
+        printf("\n");
+    }
+}
+
+
 
 int main(){   
-    radial_spokes_radar();
+    concentric_decreasing_numbers_pattern();
 
     
 
