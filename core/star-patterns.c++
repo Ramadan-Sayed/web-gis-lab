@@ -294,6 +294,39 @@ void binary_side_rectangle(){
         printf("\n");
     }
 }
+void concentric_decreasing_numbers_rectangle() {
+    int length, width;
+    printf("Please, enter length and width of rectangle: ");
+    if (scanf("%d%d", &length, &width) != 2) {
+        return;
+    }
+
+    if (length < 1) length = 4;
+    if (width < 1) width = 4;
+
+    int start_val = (length > width) ? length : width;
+
+    for (int i = 0; i < width; i++) {
+        for (int j = 0; j < length; j++) {
+            int top = i;
+            int left = j;
+            int bottom = (width - 1) - i;
+            int right = (length - 1) - j;
+
+            int min_dist = top;
+            if (left < min_dist) min_dist = left;
+            if (bottom < min_dist) min_dist = bottom;
+            if (right < min_dist) min_dist = right;
+
+            int val = start_val - min_dist;
+            if (val < 1) val = 1;
+
+            printf("%d ", val);
+        }
+        printf("\n");
+    }
+}
+
 
 void right_triangle_star()
 {
@@ -3277,7 +3310,7 @@ void concentric_decreasing_numbers_pattern() {
 
 
 int main(){   
-    concentric_decreasing_numbers_pattern();
+    concentric_decreasing_numbers_rectangle();
 
     
 
