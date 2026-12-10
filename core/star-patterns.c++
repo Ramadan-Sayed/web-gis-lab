@@ -3302,6 +3302,80 @@ void radial_spokes_radar() {
     }
 }
 
+static int staircase_next_prime(int *p) {
+    while (1) {
+        int val = (*p)++;
+        if (val < 2) continue;
+        int ok = 1;
+        for (int d = 2; d <= val / d; d++) {
+            if (val % d == 0) {
+                ok = 0;
+                break;
+            }
+        }
+        if (ok) return val;
+    }
+}
+
+// style: 1 = Star (*), 2 = Binary (0/1), 3 = Prime, 4 = Palindrome ('A'..)
+void stepped_staircase_grid() {
+    int steps, step_h, step_w, style;
+    printf("Enter number of staircase steps (e.g. 4): ");
+    if (scanf("%d", &steps) != 1) return;
+    printf("Enter height per step (e.g. 2): ");
+    if (scanf("%d", &step_h) != 1) return;
+    printf("Enter width per step (e.g. 3): ");
+    if (scanf("%d", &step_w) != 1) return;
+    printf("Choose style (1: Star, 2: Binary, 3: Prime, 4: Palindrome): ");
+    if (scanf("%d", &style) != 1) return;
+
+    if (steps < 1) steps = 4;
+    if (step_h < 1) step_h = 2;
+    if (step_w < 1) step_w = 3;
+
+    int total_rows = steps * step_h;
+    int total_cols = steps * step_w;
+    int prime_val = 2;
+    int bin_val = 1;
+
+    for (int i = 0; i < total_rows; i++) {
+        int current_step = i / step_h;
+        int col_limit = (current_step + 1) * step_w;
+
+        for (int j = 0; j < total_cols; j++) {
+            int in_step = (j < col_limit);
+
+            if (in_step) {
+                if (style == 1) {
+                    printf("%-3c", '*');
+                } else if (style == 2) {
+                    printf("%-3d", bin_val);
+                    bin_val = !bin_val;
+                } else if (style == 3) {
+                    printf("%-3d", staircase_next_prime(&prime_val));
+                } else if (style == 4) {
+                    int mid = step_w / 2;
+                    int local_j = j % step_w;
+                    int offset = mid - abs(local_j - mid);
+                    if (offset < 0) offset = 0;
+                    if (offset > 25) offset = 25;
+                    printf("%-3c", 'A' + offset);
+                } else {
+                    printf("%-3c", '*');
+                }
+            } else {
+                printf("   ");
+            }
+        }
+        if (style == 2) {
+            bin_val = i % 2;
+        }
+        printf("\n");
+    }
+}
+
+
+
 int diagonalDifference(int arr_rows, int arr_columns, int** arr) {
     int primary_sum = 0;
     int secondary_sum = 0;
@@ -3398,7 +3472,7 @@ void concentric_increasing_alphabet_frames() {
 
 
 int main(){   
-    concentric_increasing_alphabet_rectangle();
+    stepped_staircase_grid();
 
     
 
