@@ -3306,11 +3306,41 @@ void concentric_decreasing_numbers_pattern() {
         printf("\n");
     }
 }
+void concentric_increasing_alphabet_frames() {
+    int n, i, j, 
+    top, left, bottom, right, min_dist;
+    printf("Enter a number: ");
+    if (scanf("%d", &n) != 1) {
+        return;
+    }
+    if (n < 1) n = 4;
 
+    int size = 2 * n - 1;
+
+    for (i = 0; i < size; i++) {
+        for (j = 0; j < size; j++) {
+            top = i;
+            left = j;
+            bottom = (size - 1) - i;
+            right = (size - 1) - j;
+
+            min_dist = top;
+            if (left < min_dist) min_dist = left;
+            if (bottom < min_dist) min_dist = bottom;
+            if (right < min_dist) min_dist = right;
+
+            int offset = min_dist;
+            if (offset > 25) offset = 25;
+
+            printf("%c ", 'A' + offset);
+        }
+        printf("\n");
+    }
+}
 
 
 int main(){   
-    concentric_decreasing_numbers_rectangle();
+    concentric_increasing_alphabet_frames();
 
     
 
