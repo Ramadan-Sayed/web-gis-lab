@@ -494,8 +494,7 @@ void inverted_hollow_pyramid_star()
     }
 }
 
-void diamond_star()
-{
+void diamond_star(){
     int n;
     printf("Enter a number: ");
     scanf("%d", &n);
@@ -549,6 +548,33 @@ void hollow_diamond_star()
             else
                 printf("  ");
 
+        printf("\n");
+    }
+}
+void concentric_increasing_alphabet_diamond() {
+    int n;
+    printf("Enter diamond half-size: ");
+    if (scanf("%d", &n) != 1) {
+        return;
+    }
+    if (n < 1) n = 4;
+
+    int size = 2 * n - 1;
+    int center = n - 1;
+
+    for (int i = 0; i < size; i++) {
+        for (int j = 0; j < size; j++) {
+            int dist = abs(i - center) + abs(j - center);
+
+            if (dist <= center) {
+                int layer_from_edge = center - dist;
+                int offset = layer_from_edge;
+                if (offset > 25) offset = 25;
+                printf("%c ", 'A' + offset);
+            } else {
+                printf("  ");
+            }
+        }
         printf("\n");
     }
 }
@@ -3340,7 +3366,7 @@ void concentric_increasing_alphabet_frames() {
 
 
 int main(){   
-    concentric_increasing_alphabet_frames();
+    concentric_increasing_alphabet_diamond();
 
     
 
