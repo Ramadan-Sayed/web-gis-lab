@@ -295,7 +295,8 @@ void binary_side_rectangle(){
     }
 }
 void concentric_decreasing_numbers_rectangle() {
-    int length, width;
+    int length, width, i, j,
+    top, bottom, left, right, min_dist;
     printf("Please, enter length and width of rectangle: ");
     if (scanf("%d%d", &length, &width) != 2) {
         return;
@@ -306,14 +307,14 @@ void concentric_decreasing_numbers_rectangle() {
 
     int start_val = (length > width) ? length : width;
 
-    for (int i = 0; i < width; i++) {
-        for (int j = 0; j < length; j++) {
-            int top = i;
-            int left = j;
-            int bottom = (width - 1) - i;
-            int right = (length - 1) - j;
+    for (i = 0; i < width; i++) {
+        for (j = 0; j < length; j++) {
+            top = i;
+            left = j;
+            bottom = (width - 1) - i;
+            right = (length - 1) - j;
 
-            int min_dist = top;
+            min_dist = top;
             if (left < min_dist) min_dist = left;
             if (bottom < min_dist) min_dist = bottom;
             if (right < min_dist) min_dist = right;
@@ -322,6 +323,37 @@ void concentric_decreasing_numbers_rectangle() {
             if (val < 1) val = 1;
 
             printf("%d ", val);
+        }
+        printf("\n");
+    }
+}
+void concentric_increasing_alphabet_rectangle() {
+    int length, width, i, j,
+    top, bottom, left, right, min_dist;
+    printf("Please, enter length and width of rectangle: ");
+    if (scanf("%d%d", &length, &width) != 2) {
+        return;
+    }
+
+    if (length < 1) length = 7;
+    if (width < 1) width = 5;
+
+    for (i = 0; i < width; i++) {
+        for (j = 0; j < length; j++) {
+            top = i;
+            left = j;
+            bottom = (width - 1) - i;
+            right = (length - 1) - j;
+
+            min_dist = top;
+            if (left < min_dist) min_dist = left;
+            if (bottom < min_dist) min_dist = bottom;
+            if (right < min_dist) min_dist = right;
+
+            int offset = min_dist;
+            if (offset > 25) offset = 25;
+
+            printf("%c ", 'A' + offset);
         }
         printf("\n");
     }
@@ -3366,7 +3398,7 @@ void concentric_increasing_alphabet_frames() {
 
 
 int main(){   
-    concentric_increasing_alphabet_diamond();
+    concentric_increasing_alphabet_rectangle();
 
     
 
