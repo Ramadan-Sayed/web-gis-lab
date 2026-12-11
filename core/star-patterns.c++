@@ -3506,10 +3506,78 @@ void hexagonal_honeycomb_grid() {
         printf("\n");
     }
 }
+static int starburst_next_prime(int *p) {
+    while (1) {
+        int val = (*p)++;
+        if (val < 2) continue;
+        int ok = 1;
+        for (int d = 2; d <= val / d; d++) {
+            if (val % d == 0) {
+                ok = 0;
+                break;
+            }
+        }
+        if (ok) return val;
+    }
+}
+// style: 1 = Star (*), 2 = Binary (0/1), 3 = Prime, 4 = Palindrome ('A'..)
+void starburst_rays_grid() {
+    int size, style;
+    printf("Enter odd grid size (e.g. 13): ");
+    if (scanf("%d", &size) != 1) return;
+    printf("Choose style (1: Star, 2: Binary, 3: Prime, 4: Palindrome): ");
+    if (scanf("%d", &style) != 1) return;
 
+    if (size < 5) size = 13;
+    if (size % 2 == 0) size++;
+
+    int center = size / 2;
+    int prime_val = 2;
+    int bin_val = 1;
+
+    for (int i = 0; i < size; i++) {
+        for (int j = 0; j < size; j++) {
+            int di = i - center;
+            int dj = j - center;
+            int ai = abs(di);
+            int aj = abs(dj);
+
+            int is_center = (di == 0 && dj == 0);
+            int is_ray = (di == 0 || dj == 0 || ai == aj || (ai * 2 == aj) || (aj * 2 == ai));
+
+            if (is_center) {
+                printf("%-3c", '+');
+            } else if (is_ray) {
+                int ray_dist = (ai > aj) ? ai : aj;
+                if (style == 1) {
+                    printf("%-3c", '*');
+                } else if (style == 2) {
+                    printf("%-3d", bin_val);
+                    bin_val = !bin_val;
+                } else if (style == 3) {
+                    printf("%-3d", starburst_next_prime(&prime_val));
+                } else if (style == 4) {
+                    int mid = size / 2;
+                    int offset = mid - abs(j - mid);
+                    if (offset < 0) offset = 0;
+                    if (offset > 25) offset = 25;
+                    printf("%-3c", 'A' + offset);
+                } else {
+                    printf("%-3c", '*');
+                }
+            } else {
+                printf("   ");
+            }
+        }
+        if (style == 2) {
+            bin_val = i % 2;
+        }
+        printf("\n");
+    }
+}
 
 int main(){   
-    hexagonal_honeycomb_grid();
+    starburst_rays_grid();
 
     
 
