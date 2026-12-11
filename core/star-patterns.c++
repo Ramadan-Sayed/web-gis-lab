@@ -3575,9 +3575,79 @@ void starburst_rays_grid() {
         printf("\n");
     }
 }
+static int interference_next_prime(int *p) {
+    while (1) {
+        int val = (*p)++;
+        if (val < 2) continue;
+        int ok = 1;
+        for (int d = 2; d <= val / d; d++) {
+            if (val % d == 0) {
+                ok = 0;
+                break;
+            }
+        }
+        if (ok) return val;
+    }
+}
+// style: 1 = Star (*), 2 = Binary (0/1), 3 = Prime, 4 = Palindrome ('A'..)
+void wave_interference_grid() {
+    int rows, cols, wavelength, style;
+    printf("Enter number of rows (e.g. 12): ");
+    if (scanf("%d", &rows) != 1) return;
+    printf("Enter number of columns (e.g. 12): ");
+    if (scanf("%d", &cols) != 1) return;
+    printf("Enter wavelength step (e.g. 4): ");
+    if (scanf("%d", &wavelength) != 1) return;
+    printf("Choose style (1: Star, 2: Binary, 3: Prime, 4: Palindrome): ");
+    if (scanf("%d", &style) != 1) return;
+
+    if (rows < 4) rows = 12;
+    if (cols < 4) cols = 12;
+    if (wavelength < 2) wavelength = 4;
+
+    int prime_val = 2;
+    int bin_val = 1;
+
+    for (int i = 0; i < rows; i++) {
+        for (int j = 0; j < cols; j++) {
+            int phase1 = (i + j) % wavelength;
+            int phase2 = abs(i - j) % wavelength;
+
+            int is_interference = (phase1 == 0 || phase2 == 0);
+
+            if (is_interference) {
+                if (style == 1) {
+                    printf("%-3c", '*');
+                } else if (style == 2) {
+                    printf("%-3d", bin_val);
+                    bin_val = !bin_val;
+                } else if (style == 3) {
+                    printf("%-3d", interference_next_prime(&prime_val));
+                } else if (style == 4) {
+                    int mid = cols / 2;
+                    int offset = mid - abs(j - mid);
+                    if (offset < 0) offset = 0;
+                    if (offset > 25) offset = 25;
+                    printf("%-3c", 'A' + offset);
+                } else {
+                    printf("%-3c", '*');
+                }
+            } else {
+                printf("   ");
+            }
+        }
+        if (style == 2) {
+            bin_val = i % 2;
+        }
+        printf("\n");
+    }
+}
+
+
+
 
 int main(){   
-    starburst_rays_grid();
+    wave_interference_grid();
 
     
 
