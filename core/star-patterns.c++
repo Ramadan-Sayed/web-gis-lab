@@ -2507,7 +2507,6 @@ void hourglass_prime() {
 }
 
 
-
 static int next_prime_from(int *p) {
     while (1) {
         int val = *p;
@@ -2585,7 +2584,6 @@ void cosine_wave_pattern() {
 
     wave_pattern_core(1, mode, amplitude, cycles, 0.15);
 }
-
 static int matches_half_dir(int dir, double x, double y) {
     switch (dir) {
         case 1: return x <= 0.0; // علوي (قبة)
@@ -2621,7 +2619,6 @@ void directional_half_circle() {
         printf("\n");
     }
 }
-
 static int get_next_prime(int *p) {
     while (1) {
         int val = (*p)++;
@@ -2681,7 +2678,6 @@ void quadrant_pattern() {
         printf("\n");
     }
 }
-
 void framed_circle_pattern() {
     int radius;
     printf("Enter radius: ");
@@ -2712,7 +2708,6 @@ void framed_circle_pattern() {
         printf("\n");
     }
 }
-
 static int rose_next_prime(int *p) {
     while (1) {
         int val = (*p)++;
@@ -2778,7 +2773,6 @@ void polar_rose_pattern() {
         printf("\n");
     }
 }
-
 static int spiral_next_prime(int *p) {
     while (1) {
         int val = (*p)++;
@@ -2793,7 +2787,6 @@ static int spiral_next_prime(int *p) {
         if (ok) return val;
     }
 }
-
 void pascal_triangle_pattern(){
     int n;
     printf("Enter number of rows: ");
@@ -2844,7 +2837,6 @@ void hourglass_star() {
         printf("\n");
     }
 }
-
 static int zigzag_next_prime(int *p) {
     while (1) {
         int val = (*p)++;
@@ -2859,7 +2851,6 @@ static int zigzag_next_prime(int *p) {
         if (ok) return val;
     }
 }
-
 // style: 1 = Star (*), 2 = Binary (0/1), 3 = Prime, 4 = Palindrome ('A'..)
 void zigzag_maze_pattern() {
     int height, cycles, style;
@@ -2910,7 +2901,6 @@ void zigzag_maze_pattern() {
         printf("\n");
     }
 }
-
 static int manhattan_next_prime(int *p) {
     while (1) {
         int val = (*p)++;
@@ -2925,7 +2915,6 @@ static int manhattan_next_prime(int *p) {
         if (ok) return val;
     }
 }
-
 // style: 1 = Star (*), 2 = Binary (0/1), 3 = Prime, 4 = Palindrome ('A'..)
 void manhattan_diamond_grid() {
     int size, max_layer, style;
@@ -2971,7 +2960,6 @@ void manhattan_diamond_grid() {
         printf("\n");
     }
 }
-
 static int tunnel_next_prime(int *p) {
     while (1) {
         int val = (*p)++;
@@ -2986,7 +2974,6 @@ static int tunnel_next_prime(int *p) {
         if (ok) return val;
     }
 }
-
 // style: 1 = Star (*), 2 = Binary (0/1), 3 = Prime, 4 = Palindrome ('A'..)
 void nested_frames_tunnel() {
     int size, step, style;
@@ -3037,7 +3024,6 @@ void nested_frames_tunnel() {
         printf("\n");
     }
 }
-
 static int pinwheel_next_prime(int *p) {
     while (1) {
         int val = (*p)++;
@@ -3052,7 +3038,6 @@ static int pinwheel_next_prime(int *p) {
         if (ok) return val;
     }
 }
-
 // style: 1 = Star (*), 2 = Binary (0/1), 3 = Prime, 4 = Palindrome ('A'..)
 void pinwheel_blades_pattern() {
     int size, blade_len, style;
@@ -3110,7 +3095,6 @@ void pinwheel_blades_pattern() {
         printf("\n");
     }
 }
-
 static int checker_next_prime(int *p) {
     while (1) {
         int val = (*p)++;
@@ -3125,7 +3109,6 @@ static int checker_next_prime(int *p) {
         if (ok) return val;
     }
 }
-
 // style: 1 = Star (*), 2 = Binary (0/1), 3 = Prime, 4 = Palindrome ('A'..)
 void checkerboard_blocks_grid() {
     int rows, cols, block_size, style;
@@ -3174,8 +3157,6 @@ void checkerboard_blocks_grid() {
         printf("\n");
     }
 }
-
-
 static int butterfly_next_prime(int *p) {
     while (1) {
         int val = (*p)++;
@@ -3190,7 +3171,6 @@ static int butterfly_next_prime(int *p) {
         if (ok) return val;
     }
 }
-
 // style: 1 = Star (*), 2 = Binary (0/1), 3 = Prime, 4 = Palindrome ('A'..)
 void butterfly_wings_pattern() {
     int n, style;
@@ -3238,7 +3218,6 @@ void butterfly_wings_pattern() {
         printf("\n");
     }
 }
-
 static int radar_next_prime(int *p) {
     while (1) {
         int val = (*p)++;
@@ -3253,7 +3232,6 @@ static int radar_next_prime(int *p) {
         if (ok) return val;
     }
 }
-
 // style: 1 = Star (*), 2 = Binary (0/1), 3 = Prime, 4 = Palindrome ('A'..)
 void radial_spokes_radar() {
     int radius, style;
@@ -3301,7 +3279,6 @@ void radial_spokes_radar() {
         printf("\n");
     }
 }
-
 static int staircase_next_prime(int *p) {
     while (1) {
         int val = (*p)++;
@@ -3316,7 +3293,6 @@ static int staircase_next_prime(int *p) {
         if (ok) return val;
     }
 }
-
 // style: 1 = Star (*), 2 = Binary (0/1), 3 = Prime, 4 = Palindrome ('A'..)
 void stepped_staircase_grid() {
     int steps, step_h, step_w, style;
@@ -3373,9 +3349,6 @@ void stepped_staircase_grid() {
         printf("\n");
     }
 }
-
-
-
 int diagonalDifference(int arr_rows, int arr_columns, int** arr) {
     int primary_sum = 0;
     int secondary_sum = 0;
@@ -3387,8 +3360,6 @@ int diagonalDifference(int arr_rows, int arr_columns, int** arr) {
 
     return abs(primary_sum - secondary_sum);
 }
-
-
 void plusMinus(int arr_count, int* arr) {
     int positive_count = 0;
     int negative_count = 0;
@@ -3408,7 +3379,6 @@ void plusMinus(int arr_count, int* arr) {
     printf("%.6f\n", (double)negative_count / arr_count);
     printf("%.6f\n", (double)zero_count / arr_count);
 }
-
 void concentric_decreasing_numbers_pattern() {
     int n, i, j, size,
     top, left, bottom, right, min_dist;
@@ -3469,10 +3439,77 @@ void concentric_increasing_alphabet_frames() {
         printf("\n");
     }
 }
+static int honeycomb_next_prime(int *p) {
+    while (1) {
+        int val = (*p)++;
+        if (val < 2) continue;
+        int ok = 1;
+        for (int d = 2; d <= val / d; d++) {
+            if (val % d == 0) {
+                ok = 0;
+                break;
+            }
+        }
+        if (ok) return val;
+    }
+}
+// style: 1 = Star (*), 2 = Binary (0/1), 3 = Prime, 4 = Palindrome ('A'..)
+void hexagonal_honeycomb_grid() {
+    int rows, cols, style;
+    printf("Enter number of rows (e.g. 9): ");
+    if (scanf("%d", &rows) != 1) return;
+    printf("Enter number of columns (e.g. 12): ");
+    if (scanf("%d", &cols) != 1) return;
+    printf("Choose style (1: Star, 2: Binary, 3: Prime, 4: Palindrome): ");
+    if (scanf("%d", &style) != 1) return;
+
+    if (rows < 3) rows = 9;
+    if (cols < 4) cols = 12;
+
+    int prime_val = 2;
+    int bin_val = 1;
+
+    for (int i = 0; i < rows; i++) {
+        if (i % 2 == 1) {
+            printf("  ");
+        }
+
+        for (int j = 0; j < cols; j++) {
+            // تكوين خلايا متناوبة ذات فواصل أفقية ورأسية
+            int is_cell = ((i % 2 == 0 && j % 2 == 0) || (i % 2 == 1 && j % 2 == 1));
+
+            if (is_cell) {
+                if (style == 1) {
+                    printf("%-3c", '*');
+                } else if (style == 2) {
+                    printf("%-3d", bin_val);
+                    bin_val = !bin_val;
+                } else if (style == 3) {
+                    printf("%-3d", honeycomb_next_prime(&prime_val));
+                } else if (style == 4) {
+                    int mid = cols / 2;
+                    int offset = mid - abs(j - mid);
+                    if (offset < 0) offset = 0;
+                    if (offset > 25) offset = 25;
+                    printf("%-3c", 'A' + offset);
+                } else {
+                    printf("%-3c", '*');
+                }
+            } else {
+                printf("   ");
+            }
+        }
+
+        if (style == 2) {
+            bin_val = i % 2;
+        }
+        printf("\n");
+    }
+}
 
 
 int main(){   
-    stepped_staircase_grid();
+    hexagonal_honeycomb_grid();
 
     
 
