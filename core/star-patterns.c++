@@ -3642,12 +3642,86 @@ void wave_interference_grid() {
         printf("\n");
     }
 }
+static int lens_next_prime(int *p) {
+    while (1) {
+        int val = (*p)++;
+        if (val < 2) continue;
+        int ok = 1;
+        for (int d = 2; d <= val / d; d++) {
+            if (val % d == 0) {
+                ok = 0;
+                break;
+            }
+        }
+        if (ok) return val;
+    }
+}
+// style: 1 = Star (*), 2 = Binary (0/1), 3 = Prime, 4 = Palindrome ('A'..)
+void overlapping_lenses_grid() {
+    int radius, offset_cols, style;
+    printf("Enter lens radius (e.g. 5): ");
+    if (scanf("%d", &radius) != 1) return;
+    printf("Enter horizontal separation between centers (e.g. 4): ");
+    if (scanf("%d", &offset_cols) != 1) return;
+    printf("Choose style (1: Star, 2: Binary, 3: Prime, 4: Palindrome): ");
+    if (scanf("%d", &style) != 1) return;
 
+    if (radius < 2) radius = 5;
+    if (offset_cols < 1) offset_cols = radius;
+
+    int mid_r = radius + 1;
+    int mid_c = radius + offset_cols + 1;
+    int rows = 2 * radius + 3;
+    int cols = 2 * (radius + offset_cols) + 3;
+
+    double c1_i = mid_r, c1_j = mid_c - offset_cols / 2.0;
+    double c2_i = mid_r, c2_j = mid_c + offset_cols / 2.0;
+
+    int prime_val = 2;
+    int bin_val = 1;
+
+    for (int i = 0; i < rows; i++) {
+        for (int j = 0; j < cols; j++) {
+            double d1 = sqrt((i - c1_i) * (i - c1_i) * 2.0 + (j - c1_j) * (j - c1_j));
+            double d2 = sqrt((i - c2_i) * (i - c2_i) * 2.0 + (j - c2_j) * (j - c2_j));
+
+            // حدود العدستين أو منطقة التقاطع المشتركة بينهما
+            int on_lens1 = (fabs(d1 - radius) <= 0.45);
+            int on_lens2 = (fabs(d2 - radius) <= 0.45);
+            int inside_both = (d1 <= radius + 0.25 && d2 <= radius + 0.25);
+
+            if (on_lens1 || on_lens2 || inside_both) {
+                if (style == 1) {
+                    printf("%-3c", '*');
+                } else if (style == 2) {
+                    printf("%-3d", bin_val);
+                    bin_val = !bin_val;
+                } else if (style == 3) {
+                    printf("%-3d", lens_next_prime(&prime_val));
+                } else if (style == 4) {
+                    int mid = cols / 2;
+                    int offset = mid - abs(j - mid);
+                    if (offset < 0) offset = 0;
+                    if (offset > 25) offset = 25;
+                    printf("%-3c", 'A' + offset);
+                } else {
+                    printf("%-3c", '*');
+                }
+            } else {
+                printf("   ");
+            }
+        }
+        if (style == 2) {
+            bin_val = i % 2;
+        }
+        printf("\n");
+    }
+}
 
 
 
 int main(){   
-    wave_interference_grid();
+    overlapping_lenses_grid();
 
     
 
