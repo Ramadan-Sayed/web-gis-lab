@@ -3879,12 +3879,86 @@ void serpentine_ribbon_grid() {
         printf("\n");
     }
 }
+static int crescent_next_prime(int *p) {
+    while (1) {
+        int val = (*p)++;
+        if (val < 2) continue;
+        int ok = 1;
+        for (int d = 2; d <= val / d; d++) {
+            if (val % d == 0) {
+                ok = 0;
+                break;
+            }
+        }
+        if (ok) return val;
+    }
+}
+// style: 1 = Star (*), 2 = Binary (0/1), 3 = Prime, 4 = Palindrome ('A'..)
+void crescent_moon_grid() {
+    int outer_r, inner_r, shift, style;
+    printf("Enter outer crescent radius (e.g. 6): ");
+    if (scanf("%d", &outer_r) != 1) return;
+    printf("Enter inner cutout radius (e.g. 5): ");
+    if (scanf("%d", &inner_r) != 1) return;
+    printf("Enter horizontal cutout shift (e.g. 2): ");
+    if (scanf("%d", &shift) != 1) return;
+    printf("Choose style (1: Star, 2: Binary, 3: Prime, 4: Palindrome): ");
+    if (scanf("%d", &style) != 1) return;
 
+    if (outer_r < 3) outer_r = 6;
+    if (inner_r < 1) inner_r = outer_r - 1;
+    if (shift < 1) shift = 2;
+
+    int center = outer_r + shift + 1;
+    int size = 2 * center + 1;
+
+    int prime_val = 2;
+    int bin_val = 1;
+
+    for (int i = 0; i < size; i++) {
+        for (int j = 0; j < size; j++) {
+            double dy = (double)(i - center);
+            double dx_outer = (double)(j - center);
+            double dx_inner = (double)(j - (center + shift));
+
+            double d_outer = sqrt(dy * dy * 2.0 + dx_outer * dx_outer);
+            double d_inner = sqrt(dy * dy * 2.0 + dx_inner * dx_inner);
+
+            // داخل أو على محيط الدائرة الخارجية وخارج الدائرة الداخلية المزاحة
+            int in_crescent = (d_outer <= outer_r + 0.35 && d_inner > inner_r + 0.15);
+
+            if (in_crescent) {
+                if (style == 1) {
+                    printf("%-3c", '*');
+                } else if (style == 2) {
+                    printf("%-3d", bin_val);
+                    bin_val = !bin_val;
+                } else if (style == 3) {
+                    printf("%-3d", crescent_next_prime(&prime_val));
+                } else if (style == 4) {
+                    int mid = size / 2;
+                    int offset = mid - abs(j - mid);
+                    if (offset < 0) offset = 0;
+                    if (offset > 25) offset = 25;
+                    printf("%-3c", 'A' + offset);
+                } else {
+                    printf("%-3c", '*');
+                }
+            } else {
+                printf("   ");
+            }
+        }
+        if (style == 2) {
+            bin_val = i % 2;
+        }
+        printf("\n");
+    }
+}
 
 
 
 int main(){   
-    serpentine_ribbon_grid();
+    crescent_moon_grid();
 
     
 
