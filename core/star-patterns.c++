@@ -3800,10 +3800,91 @@ void gear_teeth_grid() {
         printf("\n");
     }
 }
+static int serpentine_next_prime(int *p) {
+    while (1) {
+        int val = (*p)++;
+        if (val < 2) continue;
+        int ok = 1;
+        for (int d = 2; d <= val / d; d++) {
+            if (val % d == 0) {
+                ok = 0;
+                break;
+            }
+        }
+        if (ok) return val;
+    }
+}
+// style: 1 = Star (*), 2 = Binary (0/1), 3 = Prime, 4 = Palindrome ('A'..)
+void serpentine_ribbon_grid() {
+    int bands, band_h, cols, style;
+    printf("Enter number of serpentine bands (e.g. 3): ");
+    if (scanf("%d", &bands) != 1) return;
+    printf("Enter height per band (e.g. 2): ");
+    if (scanf("%d", &band_h) != 1) return;
+    printf("Enter grid width in columns (e.g. 12): ");
+    if (scanf("%d", &cols) != 1) return;
+    printf("Choose style (1: Star, 2: Binary, 3: Prime, 4: Palindrome): ");
+    if (scanf("%d", &style) != 1) return;
+
+    if (bands < 1) bands = 3;
+    if (band_h < 2) band_h = 2;
+    if (cols < 4) cols = 12;
+
+    int rows = bands * band_h;
+    int prime_val = 2;
+    int bin_val = 1;
+
+    for (int i = 0; i < rows; i++) {
+        int band_idx = i / band_h;
+        int local_i = i % band_h;
+        int go_right = (band_idx % 2 == 0);
+
+        for (int j = 0; j < cols; j++) {
+            int on_ribbon = 0;
+
+            if (go_right) {
+                // مسار أفقي في أعلى الحزام ثم نزول عند الحافة اليمنى
+                if (local_i == 0 && j < cols) on_ribbon = 1;
+                if (j == cols - 1) on_ribbon = 1;
+            } else {
+                // مسار أفقي في أعلى الحزام ثم نزول عند الحافة اليسرى
+                if (local_i == 0 && j < cols) on_ribbon = 1;
+                if (j == 0 && band_idx < bands - 1) on_ribbon = 1;
+            }
+
+            if (on_ribbon) {
+                if (style == 1) {
+                    printf("%-3c", '*');
+                } else if (style == 2) {
+                    printf("%-3d", bin_val);
+                    bin_val = !bin_val;
+                } else if (style == 3) {
+                    printf("%-3d", serpentine_next_prime(&prime_val));
+                } else if (style == 4) {
+                    int mid = cols / 2;
+                    int offset = mid - abs(j - mid);
+                    if (offset < 0) offset = 0;
+                    if (offset > 25) offset = 25;
+                    printf("%-3c", 'A' + offset);
+                } else {
+                    printf("%-3c", '*');
+                }
+            } else {
+                printf("   ");
+            }
+        }
+        if (style == 2) {
+            bin_val = i % 2;
+        }
+        printf("\n");
+    }
+}
+
+
 
 
 int main(){   
-    gear_teeth_grid();
+    serpentine_ribbon_grid();
 
     
 
