@@ -3954,11 +3954,90 @@ void crescent_moon_grid() {
         printf("\n");
     }
 }
+static int contour_next_prime(int *p) {
+    while (1) {
+        int val = (*p)++;
+        if (val < 2) continue;
+        int ok = 1;
+        for (int d = 2; d <= val / d; d++) {
+            if (val % d == 0) {
+                ok = 0;
+                break;
+            }
+        }
+        if (ok) return val;
+    }
+}
+// style: 1 = Star (*), 2 = Binary (0/1), 3 = Prime, 4 = Palindrome ('A'..)
+void contour_elevation_grid() {
+    int rows, cols, contour_step, style;
+    printf("Enter grid rows (e.g. 14): ");
+    if (scanf("%d", &rows) != 1) return;
+    printf("Enter grid columns (e.g. 18): ");
+    if (scanf("%d", &cols) != 1) return;
+    printf("Enter contour interval step (e.g. 3): ");
+    if (scanf("%d", &contour_step) != 1) return;
+    printf("Choose style (1: Star, 2: Binary, 3: Prime, 4: Palindrome): ");
+    if (scanf("%d", &style) != 1) return;
 
+    if (rows < 6) rows = 14;
+    if (cols < 8) cols = 18;
+    if (contour_step < 1) contour_step = 3;
+
+    double peak1_i = rows * 0.35;
+    double peak1_j = cols * 0.32;
+    double peak2_i = rows * 0.68;
+    double peak2_j = cols * 0.70;
+
+    int prime_val = 2;
+    int bin_val = 1;
+
+    for (int i = 0; i < rows; i++) {
+        for (int j = 0; j < cols; j++) {
+            double d1 = sqrt((i - peak1_i) * (i - peak1_i) * 2.0 + (j - peak1_j) * (j - peak1_j));
+            double d2 = sqrt((i - peak2_i) * (i - peak2_i) * 2.0 + (j - peak2_j) * (j - peak2_j));
+
+            // مقياس ارتفاع مركب يرتفع قرب القمتين وينخفض بالابتعاد عنهما
+            double h1 = 20.0 / (1.0 + d1 * 0.45);
+            double h2 = 16.0 / (1.0 + d2 * 0.50);
+            double elevation = h1 + h2;
+
+            int level = (int)floor(elevation);
+            double frac = elevation - level;
+
+            int is_contour = (level % contour_step == 0 && frac < 0.45);
+
+            if (is_contour) {
+                if (style == 1) {
+                    printf("%-3c", '*');
+                } else if (style == 2) {
+                    printf("%-3d", bin_val);
+                    bin_val = !bin_val;
+                } else if (style == 3) {
+                    printf("%-3d", contour_next_prime(&prime_val));
+                } else if (style == 4) {
+                    int mid = cols / 2;
+                    int offset = mid - abs(j - mid);
+                    if (offset < 0) offset = 0;
+                    if (offset > 25) offset = 25;
+                    printf("%-3c", 'A' + offset);
+                } else {
+                    printf("%-3c", '*');
+                }
+            } else {
+                printf("   ");
+            }
+        }
+        if (style == 2) {
+            bin_val = i % 2;
+        }
+        printf("\n");
+    }
+}
 
 
 int main(){   
-    crescent_moon_grid();
+    contour_elevation_grid();
 
     
 
