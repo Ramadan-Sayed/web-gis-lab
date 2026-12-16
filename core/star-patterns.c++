@@ -4104,12 +4104,91 @@ void argyle_diamond_weave() {
         printf("\n");
     }
 }
+static int orbital_next_prime(int *p) {
+    while (1) {
+        int val = (*p)++;
+        if (val < 2) continue;
+        int ok = 1;
+        for (int d = 2; d <= val / d; d++) {
+            if (val % d == 0) {
+                ok = 0;
+                break;
+            }
+        }
+        if (ok) return val;
+    }
+}
+// style: 1 = Star (*), 2 = Binary (0/1), 3 = Prime, 4 = Palindrome ('A'..)
+void orbital_rings_grid() {
+    int orbit_r, style;
+    printf("Enter orbital radius (e.g. 6): ");
+    if (scanf("%d", &orbit_r) != 1) return;
+    printf("Choose style (1: Star, 2: Binary, 3: Prime, 4: Palindrome): ");
+    if (scanf("%d", &style) != 1) return;
 
+    if (orbit_r < 3) orbit_r = 6;
+
+    int center = orbit_r + 2;
+    int size = 2 * center + 1;
+    double cos_a = 0.8660254; // cos(30 deg)
+    double sin_a = 0.5;       // sin(30 deg)
+
+    int prime_val = 2;
+    int bin_val = 1;
+
+    for (int i = 0; i < size; i++) {
+        for (int j = 0; j < size; j++) {
+            double dy = (double)(i - center);
+            double dx = (double)(j - center);
+
+            // مدار أول مائل بزاوية +30 درجة
+            double u1 = dx * cos_a - dy * sin_a;
+            double v1 = dx * sin_a + dy * cos_a;
+            double r1 = sqrt(v1 * v1 * 2.0 + (u1 * 0.65) * (u1 * 0.65));
+
+            // مدار ثانٍ مائل بزاوية -30 درجة
+            double u2 = dx * cos_a + dy * sin_a;
+            double v2 = -dx * sin_a + dy * cos_a;
+            double r2 = sqrt(v2 * v2 * 2.0 + (u2 * 0.65) * (u2 * 0.65));
+
+            int on_orbit1 = (fabs(r1 - orbit_r) <= 0.45);
+            int on_orbit2 = (fabs(r2 - orbit_r) <= 0.45);
+            int is_center = (i == center && j == center);
+
+            if (is_center) {
+                printf("%-3c", '+');
+            } else if (on_orbit1 || on_orbit2) {
+                if (style == 1) {
+                    printf("%-3c", '*');
+                } else if (style == 2) {
+                    printf("%-3d", bin_val);
+                    bin_val = !bin_val;
+                } else if (style == 3) {
+                    printf("%-3d", orbital_next_prime(&prime_val));
+                } else if (style == 4) {
+                    int mid = size / 2;
+                    int offset = mid - abs(j - mid);
+                    if (offset < 0) offset = 0;
+                    if (offset > 25) offset = 25;
+                    printf("%-3c", 'A' + offset);
+                } else {
+                    printf("%-3c", '*');
+                }
+            } else {
+                printf("   ");
+            }
+        }
+        if (style == 2) {
+            bin_val = i % 2;
+        }
+        printf("\n");
+    }
+}
 
 
 
 int main(){   
-    argyle_diamond_weave();
+    orbital_rings_grid();
 
     
 
