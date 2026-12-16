@@ -4184,11 +4184,86 @@ void orbital_rings_grid() {
         printf("\n");
     }
 }
+// style: 1 = Star (*), 2 = Binary (0/1), 3 = Prime, 4 = Palindrome ('A'..)
+void archimedes_spiral_grid() {
+    int turns, spacing, style;
+    printf("Enter number of spiral turns (e.g. 2): ");
+    if (scanf("%d", &turns) != 1) return;
+    printf("Enter radial spacing per turn (e.g. 3): ");
+    if (scanf("%d", &spacing) != 1) return;
+    printf("Choose style (1: Star, 2: Binary, 3: Prime, 4: Palindrome): ");
+    if (scanf("%d", &style) != 1) return;
 
+    if (turns < 1) turns = 2;
+    if (spacing < 2) spacing = 3;
+
+    int max_r = turns * spacing + 2;
+    int center = max_r + 1;
+    int size = 2 * center + 1;
+
+    // b = spacing / (2 * PI) لكي يزداد r بمقدار spacing مع كل دورة كاملة 2*PI
+    double b = (double)spacing / (2.0 * M_PI);
+
+    int prime_val = 2;
+    int bin_val = 1;
+
+    for (int i = 0; i < size; i++) {
+        for (int j = 0; j < size; j++) {
+            double dy = (double)(i - center);
+            double dx = (double)(j - center);
+            double r = sqrt(dy * dy * 2.0 + dx * dx);
+
+            double angle = atan2(dy, dx);
+            if (angle < 0.0) angle += 2.0 * M_PI;
+
+            int on_spiral = 0;
+            if (i == center && j == center) {
+                on_spiral = 1;
+            } else {
+                // نختبر عدة لفات متتالية حول هذه الزاوية لتشكيل ذراع اللولب
+                for (int k = 0; k <= turns + 1; k++) {
+                    double unwrapped_theta = angle + k * 2.0 * M_PI;
+                    double target_r = b * unwrapped_theta;
+                    if (fabs(r - target_r) <= 0.55 && r <= max_r) {
+                        on_spiral = 1;
+                        break;
+                    }
+                }
+            }
+
+            if (i == center && j == center) {
+                printf("%-3c", '+');
+            } else if (on_spiral) {
+                if (style == 1) {
+                    printf("%-3c", '*');
+                } else if (style == 2) {
+                    printf("%-3d", bin_val);
+                    bin_val = !bin_val;
+                } else if (style == 3) {
+                    printf("%-3d", spiral_next_prime(&prime_val));
+                } else if (style == 4) {
+                    int mid = size / 2;
+                    int offset = mid - abs(j - mid);
+                    if (offset < 0) offset = 0;
+                    if (offset > 25) offset = 25;
+                    printf("%-3c", 'A' + offset);
+                } else {
+                    printf("%-3c", '*');
+                }
+            } else {
+                printf("   ");
+            }
+        }
+        if (style == 2) {
+            bin_val = i % 2;
+        }
+        printf("\n");
+    }
+}
 
 
 int main(){   
-    orbital_rings_grid();
+    archimedes_spiral_grid();
 
     
 
