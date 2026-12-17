@@ -4356,12 +4356,95 @@ void hexagram_star_grid() {
         printf("\n");
     }
 }
+static int arch_next_prime(int *p) {
+    while (1) {
+        int val = (*p)++;
+        if (val < 2) continue;
+        int ok = 1;
+        for (int d = 2; d <= val / d; d++) {
+            if (val % d == 0) {
+                ok = 0;
+                break;
+            }
+        }
+        if (ok) return val;
+    }
+}
+// style: 1 = Star (*), 2 = Binary (0/1), 3 = Prime, 4 = Palindrome ('A'..)
+void pythagorean_arch_grid() {
+    int arch_r, pier_height, style;
+    printf("Enter arch radius (e.g. 5): ");
+    if (scanf("%d", &arch_r) != 1) return;
+    printf("Enter pier/column height (e.g. 4): ");
+    if (scanf("%d", &pier_height) != 1) return;
+    printf("Choose style (1: Star, 2: Binary, 3: Prime, 4: Palindrome): ");
+    if (scanf("%d", &style) != 1) return;
 
+    if (arch_r < 3) arch_r = 5;
+    if (pier_height < 2) pier_height = 4;
+
+    int arch_center_i = arch_r + 1;
+    int base_i = arch_center_i + pier_height;
+    int rows = base_i + 2;
+
+    int span_cols = arch_r * 2 + 6;
+    int center_j = span_cols / 2;
+    int cols = span_cols + 1;
+
+    int left_pier_j = center_j - arch_r;
+    int right_pier_j = center_j + arch_r;
+
+    int prime_val = 2;
+    int bin_val = 1;
+
+    for (int i = 0; i < rows; i++) {
+        for (int j = 0; j < cols; j++) {
+            double dy = (double)(i - arch_center_i);
+            double dx = (double)(j - center_j);
+            double dist = sqrt(dy * dy * 2.0 + dx * dx);
+
+            // النصف العلوي من القوس الدائري فوق مستوى مركز القوس
+            int on_upper_arch = (i <= arch_center_i && fabs(dist - arch_r) <= 0.50);
+
+            // العمودان الجانبيان الممتدان من مركز القوس حتى القاعدة
+            int on_left_pier = (i >= arch_center_i && i <= base_i && j == left_pier_j);
+            int on_right_pier = (i >= arch_center_i && i <= base_i && j == right_pier_j);
+
+            // خط القاعدة السفلي بين العمودين
+            int on_base_line = (i == base_i && j >= left_pier_j && j <= right_pier_j);
+
+            if (on_upper_arch || on_left_pier || on_right_pier || on_base_line) {
+                if (style == 1) {
+                    printf("%-3c", '*');
+                } else if (style == 2) {
+                    printf("%-3d", bin_val);
+                    bin_val = !bin_val;
+                } else if (style == 3) {
+                    printf("%-3d", arch_next_prime(&prime_val));
+                } else if (style == 4) {
+                    int mid = cols / 2;
+                    int offset = mid - abs(j - mid);
+                    if (offset < 0) offset = 0;
+                    if (offset > 25) offset = 25;
+                    printf("%-3c", 'A' + offset);
+                } else {
+                    printf("%-3c", '*');
+                }
+            } else {
+                printf("   ");
+            }
+        }
+        if (style == 2) {
+            bin_val = i % 2;
+        }
+        printf("\n");
+    }
+}
 
 
 
 int main(){   
-    hexagram_star_grid();
+    pythagorean_arch_grid();
 
     
 
