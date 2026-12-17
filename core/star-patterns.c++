@@ -4260,10 +4260,108 @@ void archimedes_spiral_grid() {
         printf("\n");
     }
 }
+static int hexagram_next_prime(int *p) {
+    while (1) {
+        int val = (*p)++;
+        if (val < 2) continue;
+        int ok = 1;
+        for (int d = 2; d <= val / d; d++) {
+            if (val % d == 0) {
+                ok = 0;
+                break;
+            }
+        }
+        if (ok) return val;
+    }
+}
+// style: 1 = Star (*), 2 = Binary (0/1), 3 = Prime, 4 = Palindrome ('A'..)
+void hexagram_star_grid() {
+    int radius, style;
+    printf("Enter hexagram radius (e.g. 6): ");
+    if (scanf("%d", &radius) != 1) return;
+    printf("Choose style (1: Star, 2: Binary, 3: Prime, 4: Palindrome): ");
+    if (scanf("%d", &style) != 1) return;
+
+    if (radius < 3) radius = 6;
+
+    int center = radius + 1;
+    int size = 2 * center + 1;
+
+    int prime_val = 2;
+    int bin_val = 1;
+
+    for (int i = 0; i < size; i++) {
+        for (int j = 0; j < size; j++) {
+            int dy = i - center;
+            int dx = j - center;
+            // مضاعفة الإزاحة الأفقية بصرياً لتعويض ارتفاع الخلية في الطرفية
+            int span_x = abs(dx) * 2;
+
+            // المثلث العلوي: يبدأ من dy = -radius ويتسع نزولاً حتى dy = radius / 2
+            int top_start = -radius;
+            int top_end = radius / 2;
+            int on_up_triangle = 0;
+            if (i >= center + top_start && i <= center + top_end) {
+                int progress = i - (center + top_start);
+                int max_progress = (center + top_end) - (center + top_start);
+                int half_w = (max_progress > 0) ? (progress * radius * 2) / max_progress : 0;
+
+                if (i == center + top_end && span_x <= half_w) {
+                    on_up_triangle = 1; // قاعدة المثلث العلوي
+                } else if (abs(span_x - half_w) <= 1) {
+                    on_up_triangle = 1; // ضلعا المثلث العلوي
+                }
+            }
+
+            // المثلث السفلي المقلوب: يبدأ من dy = -radius / 2 ويتضيق نزولاً حتى dy = radius
+            int down_start = -radius / 2;
+            int down_end = radius;
+            int on_down_triangle = 0;
+            if (i >= center + down_start && i <= center + down_end) {
+                int remaining = (center + down_end) - i;
+                int max_remaining = (center + down_end) - (center + down_start);
+                int half_w = (max_remaining > 0) ? (remaining * radius * 2) / max_remaining : 0;
+
+                if (i == center + down_start && span_x <= half_w) {
+                    on_down_triangle = 1; // قاعدة المثلث السفلي
+                } else if (abs(span_x - half_w) <= 1) {
+                    on_down_triangle = 1; // ضلعا المثلث السفلي
+                }
+            }
+
+            if (on_up_triangle || on_down_triangle) {
+                if (style == 1) {
+                    printf("%-3c", '*');
+                } else if (style == 2) {
+                    printf("%-3d", bin_val);
+                    bin_val = !bin_val;
+                } else if (style == 3) {
+                    printf("%-3d", hexagram_next_prime(&prime_val));
+                } else if (style == 4) {
+                    int mid = size / 2;
+                    int offset = mid - abs(j - mid);
+                    if (offset < 0) offset = 0;
+                    if (offset > 25) offset = 25;
+                    printf("%-3c", 'A' + offset);
+                } else {
+                    printf("%-3c", '*');
+                }
+            } else {
+                printf("   ");
+            }
+        }
+        if (style == 2) {
+            bin_val = i % 2;
+        }
+        printf("\n");
+    }
+}
+
+
 
 
 int main(){   
-    archimedes_spiral_grid();
+    hexagram_star_grid();
 
     
 
