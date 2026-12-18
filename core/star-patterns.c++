@@ -4440,11 +4440,131 @@ void pythagorean_arch_grid() {
         printf("\n");
     }
 }
+static int fib_next_prime(int *p) {
+    while (1) {
+        int val = (*p)++;
+        if (val < 2) continue;
+        int ok = 1;
+        for (int d = 2; d <= val / d; d++) {
+            if (val % d == 0) {
+                ok = 0;
+                break;
+            }
+        }
+        if (ok) return val;
+    }
+}
+// style: 1 = Star (*), 2 = Binary (0/1), 3 = Prime, 4 = Palindrome ('A'..)
+void fibonacci_tiles_grid() {
+    int steps, scale, style;
+    printf("Enter Fibonacci tile steps (e.g. 5): ");
+    if (scanf("%d", &steps) != 1) return;
+    printf("Enter visual scale multiplier (e.g. 2): ");
+    if (scanf("%d", &scale) != 1) return;
+    printf("Choose style (1: Star, 2: Binary, 3: Prime, 4: Palindrome): ");
+    if (scanf("%d", &style) != 1) return;
+
+    if (steps < 3) steps = 5;
+    if (steps > 7) steps = 7;
+    if (scale < 1) scale = 2;
+
+    int fib[8] = {1, 1, 2, 3, 5, 8, 13, 21};
+    int top = 0, left = 0, right = 0, bottom = 0;
+
+    // حساب حدود التمدد التراكمية لبلاطات فيبوناتشي
+    int cur_r = 0, cur_c = 0;
+    int tile_r0[8], tile_c0[8], tile_r1[8], tile_c1[8];
+
+    for (int k = 0; k < steps; k++) {
+        int len = fib[k] * scale;
+        int dir = k % 4;
+
+        if (k == 0) {
+            tile_r0[k] = 0; tile_c0[k] = 0;
+            tile_r1[k] = len; tile_c1[k] = len;
+            top = 0; left = 0; bottom = len; right = len;
+        } else if (dir == 1) {
+            // إضافة بلاطة إلى اليمين
+            tile_r0[k] = top; tile_c0[k] = right;
+            tile_r1[k] = top + len; tile_c1[k] = right + len;
+            right = tile_c1[k];
+            if (tile_r1[k] > bottom) bottom = tile_r1[k];
+        } else if (dir == 2) {
+            // إضافة بلاطة إلى الأسفل
+            tile_r0[k] = bottom; tile_c0[k] = left;
+            tile_r1[k] = bottom + len; tile_c1[k] = left + len;
+            bottom = tile_r1[k];
+            if (tile_c1[k] > right) right = tile_c1[k];
+        } else if (dir == 3) {
+            // إضافة بلاطة إلى اليسار
+            tile_r0[k] = bottom - len; tile_c0[k] = left - len;
+            tile_r1[k] = bottom; tile_c1[k] = left;
+            left = tile_c0[k];
+            if (tile_r0[k] < top) top = tile_r0[k];
+        } else {
+            // إضافة بلاطة إلى الأعلى
+            tile_r0[k] = top - len; tile_c0[k] = right - len;
+            tile_r1[k] = top; tile_c1[k] = right;
+            top = tile_r0[k];
+            if (tile_c0[k] < left) left = tile_c0[k];
+        }
+        (void)cur_r; (void)cur_c;
+    }
+
+    int rows = bottom - top + 1;
+    int cols = right - left + 1;
+    int prime_val = 2;
+    int bin_val = 1;
+
+    for (int r = top; r <= bottom; r++) {
+        int i = r - top;
+        for (int c = left; c <= right; c++) {
+            int j = c - left;
+            int on_border = 0;
+
+            for (int k = 0; k < steps; k++) {
+                int in_box = (r >= tile_r0[k] && r <= tile_r1[k] && c >= tile_c0[k] && c <= tile_c1[k]);
+                if (in_box && (r == tile_r0[k] || r == tile_r1[k] || c == tile_c0[k] || c == tile_c1[k])) {
+                    on_border = 1;
+                    break;
+                }
+            }
+
+            if (on_border) {
+                if (style == 1) {
+                    printf("%-3c", '*');
+                } else if (style == 2) {
+                    printf("%-3d", bin_val);
+                    bin_val = !bin_val;
+                } else if (style == 3) {
+                    printf("%-3d", fib_next_prime(&prime_val));
+                } else if (style == 4) {
+                    int mid = cols / 2;
+                    int offset = mid - abs(j - mid);
+                    if (offset < 0) offset = 0;
+                    if (offset > 25) offset = 25;
+                    printf("%-3c", 'A' + offset);
+                } else {
+                    printf("%-3c", '*');
+                }
+            } else {
+                printf("   ");
+            }
+        }
+        if (style == 2) {
+            bin_val = i % 2;
+        }
+        (void)rows;
+        printf("\n");
+    }
+}
+
+
 
 
 
 int main(){   
-    pythagorean_arch_grid();
+    fibonacci_tiles_grid();
 
     
 
