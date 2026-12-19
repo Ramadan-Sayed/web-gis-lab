@@ -4705,13 +4705,90 @@ void ulam_spiral_grid() {
         printf("\n");
     }
 }
+static int pascal_next_prime(int *p) {
+    while (1) {
+        int val = (*p)++;
+        if (val < 2) continue;
+        int ok = 1;
+        for (int d = 2; d <= val / d; d++) {
+            if (val % d == 0) {
+                ok = 0;
+                break;
+            }
+        }
+        if (ok) return val;
+    }
+}
+// style: 1 = Star (*), 2 = Binary (0/1), 3 = Prime, 4 = Palindrome ('A'..)
+void pascal_modulo_grid() {
+    int rows, mod_base, style;
+    printf("Enter number of rows (e.g. 12, max 20): ");
+    if (scanf("%d", &rows) != 1) return;
+    printf("Enter modulo divisor (e.g. 2 or 3): ");
+    if (scanf("%d", &mod_base) != 1) return;
+    printf("Choose style (1: Star, 2: Binary, 3: Prime, 4: Palindrome): ");
+    if (scanf("%d", &style) != 1) return;
 
+    if (rows < 4) rows = 12;
+    if (rows > 20) rows = 20;
+    if (mod_base < 2) mod_base = 2;
+
+    int prev[21] = {0};
+    int curr[21] = {0};
+    int prime_val = 2;
+    int bin_val = 1;
+
+    for (int i = 0; i < rows; i++) {
+        for (int s = 0; s < rows - 1 - i; s++) {
+            printf("  ");
+        }
+
+        for (int j = 0; j <= i; j++) {
+            if (j == 0 || j == i) {
+                curr[j] = 1 % mod_base;
+            } else {
+                curr[j] = (prev[j - 1] + prev[j]) % mod_base;
+            }
+
+            int highlight = (curr[j] == 0);
+
+            if (highlight) {
+                if (style == 1) {
+                    printf("%-3c ", '*');
+                } else if (style == 2) {
+                    printf("%-3d ", bin_val);
+                    bin_val = !bin_val;
+                } else if (style == 3) {
+                    printf("%-3d ", pascal_next_prime(&prime_val));
+                } else if (style == 4) {
+                    int offset = i - abs(j - i / 2);
+                    if (offset < 0) offset = 0;
+                    if (offset > 25) offset = 25;
+                    printf("%-3c ", 'A' + offset);
+                } else {
+                    printf("%-3c ", '*');
+                }
+            } else {
+                printf("    ");
+            }
+        }
+
+        for (int j = 0; j <= i; j++) {
+            prev[j] = curr[j];
+        }
+
+        if (style == 2) {
+            bin_val = i % 2;
+        }
+        printf("\n");
+    }
+}
 
 
 
 
 int main(){   
-    ulam_spiral_grid();
+    pascal_modulo_grid();
 
     
 
