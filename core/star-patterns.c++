@@ -4623,14 +4623,95 @@ void sierpinski_triangle_grid() {
         printf("\n");
     }
 }
+static int ulam_is_prime(int n) {
+    if (n < 2) return 0;
+    if (n == 2) return 1;
+    if (n % 2 == 0) return 0;
+    for (int d = 3; d <= n / d; d += 2) {
+        if (n % d == 0) return 0;
+    }
+    return 1;
+}
+// style: 1 = Star (*), 2 = Binary (0/1), 3 = Prime, 4 = Palindrome ('A'..)
+void ulam_spiral_grid() {
+    int size, style;
+    printf("Enter odd grid size (e.g. 9): ");
+    if (scanf("%d", &size) != 1) return;
+    printf("Choose style (1: Star, 2: Binary, 3: Prime, 4: Palindrome): ");
+    if (scanf("%d", &style) != 1) return;
 
+    if (size < 5) size = 9;
+    if (size % 2 == 0) size++;
+    if (size > 21) size = 21;
+
+    int grid[21][21] = {0};
+    int r = size / 2;
+    int c = size / 2;
+    int val = 1;
+    grid[r][c] = val++;
+
+    // اتجاهات الدوران: يمين، أعلى، يسار، أسفل
+    int dr[4] = {0, -1, 0, 1};
+    int dc[4] = {1, 0, -1, 0};
+    int step = 1;
+    int dir = 0;
+
+    while (val <= size * size) {
+        for (int repeat = 0; repeat < 2 && val <= size * size; repeat++) {
+            for (int k = 0; k < step && val <= size * size; k++) {
+                r += dr[dir];
+                c += dc[dir];
+                if (r >= 0 && r < size && c >= 0 && c < size) {
+                    grid[r][c] = val++;
+                }
+            }
+            dir = (dir + 1) % 4;
+        }
+        step++;
+    }
+
+    int bin_val = 1;
+    for (int i = 0; i < size; i++) {
+        for (int j = 0; j < size; j++) {
+            int n = grid[i][j];
+            int prime_hit = ulam_is_prime(n);
+
+            if (i == size / 2 && j == size / 2) {
+                printf("%-3c", '+');
+            } else if (prime_hit) {
+                if (style == 1) {
+                    printf("%-3c", '*');
+                } else if (style == 2) {
+                    printf("%-3d", bin_val);
+                    bin_val = !bin_val;
+                } else if (style == 3) {
+                    printf("%-3d", n);
+                } else if (style == 4) {
+                    int mid = size / 2;
+                    int offset = mid - abs(j - mid);
+                    if (offset < 0) offset = 0;
+                    if (offset > 25) offset = 25;
+                    printf("%-3c", 'A' + offset);
+                } else {
+                    printf("%-3c", '*');
+                }
+            } else {
+                printf("   ");
+            }
+        }
+        if (style == 2) {
+            bin_val = i % 2;
+        }
+        printf("\n");
+    }
+}
 
 
 
 
 
 int main(){   
-    sierpinski_triangle_grid();
+    ulam_spiral_grid();
 
     
 
