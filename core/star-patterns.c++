@@ -4783,12 +4783,100 @@ void pascal_modulo_grid() {
         printf("\n");
     }
 }
+static int lissajous_next_prime(int *p) {
+    while (1) {
+        int val = (*p)++;
+        if (val < 2) continue;
+        int ok = 1;
+        for (int d = 2; d <= val / d; d++) {
+            if (val % d == 0) {
+                ok = 0;
+                break;
+            }
+        }
+        if (ok) return val;
+    }
+}
+// style: 1 = Star (*), 2 = Binary (0/1), 3 = Prime, 4 = Palindrome ('A'..)
+void lissajous_curve_grid() {
+    int freq_x, freq_y, phase_deg, style;
+    printf("Enter X frequency ratio (e.g. 3): ");
+    if (scanf("%d", &freq_x) != 1) return;
+    printf("Enter Y frequency ratio (e.g. 2): ");
+    if (scanf("%d", &freq_y) != 1) return;
+    printf("Enter phase shift in degrees (e.g. 90): ");
+    if (scanf("%d", &phase_deg) != 1) return;
+    printf("Choose style (1: Star, 2: Binary, 3: Prime, 4: Palindrome): ");
+    if (scanf("%d", &style) != 1) return;
+
+    if (freq_x < 1) freq_x = 3;
+    if (freq_y < 1) freq_y = 2;
+
+    const int rows = 21;
+    const int cols = 25;
+    int canvas[21][25] = {0};
+
+    double delta = (double)phase_deg * (M_PI / 180.0);
+    double mid_r = (rows - 1) / 2.0;
+    double mid_c = (cols - 1) / 2.0;
+    double amp_r = (rows - 3) / 2.0;
+    double amp_c = (cols - 3) / 2.0;
+
+    // أخذ 1200 عينة لتشكيل منحنى متصل على الشبكة
+    for (int s = 0; s <= 1200; s++) {
+        double t = (2.0 * M_PI * s) / 1200.0;
+        double x = sin(freq_x * t + delta);
+        double y = sin(freq_y * t);
+
+        int c = (int)llround(mid_c + x * amp_c);
+        int r = (int)llround(mid_r + y * amp_r);
+
+        if (r >= 0 && r < rows && c >= 0 && c < cols) {
+            canvas[r][c] = 1;
+        }
+    }
+
+    int prime_val = 2;
+    int bin_val = 1;
+
+    for (int i = 0; i < rows; i++) {
+        for (int j = 0; j < cols; j++) {
+            if (i == rows / 2 && j == cols / 2) {
+                printf("%-3c", '+');
+            } else if (canvas[i][j]) {
+                if (style == 1) {
+                    printf("%-3c", '*');
+                } else if (style == 2) {
+                    printf("%-3d", bin_val);
+                    bin_val = !bin_val;
+                } else if (style == 3) {
+                    printf("%-3d", lissajous_next_prime(&prime_val));
+                } else if (style == 4) {
+                    int mid = cols / 2;
+                    int offset = mid - abs(j - mid);
+                    if (offset < 0) offset = 0;
+                    if (offset > 25) offset = 25;
+                    printf("%-3c", 'A' + offset);
+                } else {
+                    printf("%-3c", '*');
+                }
+            } else {
+                printf("   ");
+            }
+        }
+        if (style == 2) {
+            bin_val = i % 2;
+        }
+        printf("\n");
+    }
+}
+
 
 
 
 
 int main(){   
-    pascal_modulo_grid();
+    lissajous_curve_grid();
 
     
 
