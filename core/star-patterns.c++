@@ -4870,13 +4870,108 @@ void lissajous_curve_grid() {
         printf("\n");
     }
 }
+static int hilbert_next_prime(int *p) {
+    while (1) {
+        int val = (*p)++;
+        if (val < 2) continue;
+        int ok = 1;
+        for (int d = 2; d <= val / d; d++) {
+            if (val % d == 0) {
+                ok = 0;
+                break;
+            }
+        }
+        if (ok) return val;
+    }
+}
+// تحويل فهرس المسار d إلى إحداثيات (x, y) ضمن شبكة 2^n x 2^n
+static void hilbert_d2xy(int n, int d, int *x, int *y) {
+    int rx, ry, s, t = d;
+    *x = 0;
+    *y = 0;
+    for (s = 1; s < n; s *= 2) {
+        rx = 1 & (t / 2);
+        ry = 1 & (t ^ rx);
 
+        if (ry == 0) {
+            if (rx == 1) {
+                *x = s - 1 - *x;
+                *y = s - 1 - *y;
+            }
+            int tmp = *x;
+            *x = *y;
+            *y = tmp;
+        }
+        *x += s * rx;
+        *y += s * ry;
+        t /= 4;
+    }
+}
+// style: 1 = Star (*), 2 = Binary (0/1), 3 = Prime, 4 = Palindrome ('A'..)
+void hilbert_curve_grid() {
+    int order, style;
+    printf("Enter Hilbert order (e.g. 3 for 8x8, max 4): ");
+    if (scanf("%d", &order) != 1) return;
+    printf("Choose style (1: Star, 2: Binary, 3: Prime, 4: Palindrome): ");
+    if (scanf("%d", &style) != 1) return;
+
+    if (order < 2) order = 3;
+    if (order > 4) order = 4;
+
+    int size = 1 << order;
+    int canvas[16][16] = {0};
+    int total = size * size;
+
+    for (int d = 0; d < total; d++) {
+        int x = 0, y = 0;
+        hilbert_d2xy(size, d, &x, &y);
+        if (y >= 0 && y < size && x >= 0 && x < size) {
+            canvas[y][x] = d + 1;
+        }
+    }
+
+    int prime_val = 2;
+    int bin_val = 1;
+
+    for (int i = 0; i < size; i++) {
+        for (int j = 0; j < size; j++) {
+            int step_id = canvas[i][j];
+            // تمييز العقد ذات الترتيب الفردي أو البدايات لإبراز انسيابية الطيّ
+            int on_path = (step_id > 0);
+
+            if (on_path) {
+                if (style == 1) {
+                    printf("%-3c", (step_id % 2 == 1) ? '*' : '.');
+                } else if (style == 2) {
+                    printf("%-3d", bin_val);
+                    bin_val = !bin_val;
+                } else if (style == 3) {
+                    printf("%-3d", hilbert_next_prime(&prime_val));
+                } else if (style == 4) {
+                    int mid = size / 2;
+                    int offset = mid - abs(j - mid);
+                    if (offset < 0) offset = 0;
+                    if (offset > 25) offset = 25;
+                    printf("%-3c", 'A' + offset);
+                } else {
+                    printf("%-3c", '*');
+                }
+            } else {
+                printf("   ");
+            }
+        }
+        if (style == 2) {
+            bin_val = i % 2;
+        }
+        printf("\n");
+    }
+}
 
 
 
 
 int main(){   
-    lissajous_curve_grid();
+    hilbert_curve_grid();
 
     
 
