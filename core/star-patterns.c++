@@ -4966,12 +4966,94 @@ void hilbert_curve_grid() {
         printf("\n");
     }
 }
+static int ca_next_prime(int *p) {
+    while (1) {
+        int val = (*p)++;
+        if (val < 2) continue;
+        int ok = 1;
+        for (int d = 2; d <= val / d; d++) {
+            if (val % d == 0) {
+                ok = 0;
+                break;
+            }
+        }
+        if (ok) return val;
+    }
+}
+// style: 1 = Star (*), 2 = Binary (0/1), 3 = Prime, 4 = Palindrome ('A'..)
+void cellular_automaton_grid() {
+    int cols, generations, rule, style;
+    printf("Enter odd grid width (e.g. 21, max 41): ");
+    if (scanf("%d", &cols) != 1) return;
+    printf("Enter number of generations (e.g. 12, max 30): ");
+    if (scanf("%d", &generations) != 1) return;
+    printf("Enter Wolfram rule (e.g. 30, 90, 110): ");
+    if (scanf("%d", &rule) != 1) return;
+    printf("Choose style (1: Star, 2: Binary, 3: Prime, 4: Palindrome): ");
+    if (scanf("%d", &style) != 1) return;
+
+    if (cols < 7) cols = 21;
+    if (cols > 41) cols = 41;
+    if (cols % 2 == 0) cols++;
+    if (generations < 3) generations = 12;
+    if (generations > 30) generations = 30;
+    rule &= 0xFF;
+
+    int prev[41] = {0};
+    int next[41] = {0};
+    prev[cols / 2] = 1;
+
+    int prime_val = 2;
+    int bin_val = 1;
+
+    for (int g = 0; g < generations; g++) {
+        for (int j = 0; j < cols; j++) {
+            int active = prev[j];
+
+            if (active) {
+                if (style == 1) {
+                    printf("%-3c", '*');
+                } else if (style == 2) {
+                    printf("%-3d", bin_val);
+                    bin_val = !bin_val;
+                } else if (style == 3) {
+                    printf("%-3d", ca_next_prime(&prime_val));
+                } else if (style == 4) {
+                    int mid = cols / 2;
+                    int offset = mid - abs(j - mid);
+                    if (offset < 0) offset = 0;
+                    if (offset > 25) offset = 25;
+                    printf("%-3c", 'A' + offset);
+                } else {
+                    printf("%-3c", '*');
+                }
+            } else {
+                printf("   ");
+            }
+
+            int L = (j > 0) ? prev[j - 1] : 0;
+            int C = prev[j];
+            int R = (j < cols - 1) ? prev[j + 1] : 0;
+            int idx = (L << 2) | (C << 1) | R;
+            next[j] = (rule >> idx) & 1;
+        }
+
+        for (int j = 0; j < cols; j++) {
+            prev[j] = next[j];
+        }
+
+        if (style == 2) {
+            bin_val = g % 2;
+        }
+        printf("\n");
+    }
+}
 
 
 
 
 int main(){   
-    hilbert_curve_grid();
+    cellular_automaton_grid();
 
     
 
