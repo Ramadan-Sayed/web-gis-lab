@@ -5048,12 +5048,114 @@ void cellular_automaton_grid() {
         printf("\n");
     }
 }
+static int knight_next_prime(int *p) {
+    while (1) {
+        int val = (*p)++;
+        if (val < 2) continue;
+        int ok = 1;
+        for (int d = 2; d <= val / d; d++) {
+            if (val % d == 0) {
+                ok = 0;
+                break;
+            }
+        }
+        if (ok) return val;
+    }
+}
+static int knight_count_onward(int board[10][10], int n, int r, int c) {
+    const int dr[8] = {-2, -1, 1, 2,  2,  1, -1, -2};
+    const int dc[8] = { 1,  2, 2, 1, -1, -2, -2, -1};
+    int count = 0;
+    for (int k = 0; k < 8; k++) {
+        int nr = r + dr[k];
+        int nc = c + dc[k];
+        if (nr >= 0 && nr < n && nc >= 0 && nc < n && board[nr][nc] == 0) {
+            count++;
+        }
+    }
+    return count;
+}
+// style: 1 = Star (*), 2 = Binary (0/1), 3 = Prime, 4 = Palindrome ('A'..)
+void knight_tour_grid() {
+    int n, style;
+    printf("Enter board size n (e.g. 6 or 8, max 10): ");
+    if (scanf("%d", &n) != 1) return;
+    printf("Choose style (1: Star, 2: Binary, 3: Prime, 4: Palindrome): ");
+    if (scanf("%d", &style) != 1) return;
+
+    if (n < 5) n = 6;
+    if (n > 10) n = 10;
+
+    int board[10][10] = {0};
+    const int dr[8] = {-2, -1, 1, 2,  2,  1, -1, -2};
+    const int dc[8] = { 1,  2, 2, 1, -1, -2, -2, -1};
+
+    int r = 0, c = 0;
+    board[r][c] = 1;
+
+    for (int step = 2; step <= n * n; step++) {
+        int best_k = -1;
+        int best_deg = 9;
+
+        for (int k = 0; k < 8; k++) {
+            int nr = r + dr[k];
+            int nc = c + dc[k];
+            if (nr >= 0 && nr < n && nc >= 0 && nc < n && board[nr][nc] == 0) {
+                int deg = knight_count_onward(board, n, nr, nc);
+                if (deg < best_deg) {
+                    best_deg = deg;
+                    best_k = k;
+                }
+            }
+        }
+
+        if (best_k == -1) break;
+        r += dr[best_k];
+        c += dc[best_k];
+        board[r][c] = step;
+    }
+
+    int prime_val = 2;
+    int bin_val = 1;
+
+    for (int i = 0; i < n; i++) {
+        for (int j = 0; j < n; j++) {
+            int visit = board[i][j];
+            if (visit == 1) {
+                printf("%-3c", '+');
+            } else if (visit > 0) {
+                if (style == 1) {
+                    printf("%-3c", '*');
+                } else if (style == 2) {
+                    printf("%-3d", bin_val);
+                    bin_val = !bin_val;
+                } else if (style == 3) {
+                    printf("%-3d", knight_next_prime(&prime_val));
+                } else if (style == 4) {
+                    int mid = n / 2;
+                    int offset = mid - abs(j - mid);
+                    if (offset < 0) offset = 0;
+                    if (offset > 25) offset = 25;
+                    printf("%-3c", 'A' + offset);
+                } else {
+                    printf("%-3c", '*');
+                }
+            } else {
+                printf("   ");
+            }
+        }
+        if (style == 2) {
+            bin_val = i % 2;
+        }
+        printf("\n");
+    }
+}
 
 
 
 
 int main(){   
-    cellular_automaton_grid();
+    knight_tour_grid();
 
     
 
