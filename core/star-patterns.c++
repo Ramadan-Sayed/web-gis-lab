@@ -5242,14 +5242,101 @@ void voronoi_cells_grid() {
         printf("\n");
     }
 }
+static int phyllotaxis_next_prime(int *p) {
+    while (1) {
+        int val = (*p)++;
+        if (val < 2) continue;
+        int ok = 1;
+        for (int d = 2; d <= val / d; d++) {
+            if (val % d == 0) {
+                ok = 0;
+                break;
+            }
+        }
+        if (ok) return val;
+    }
+}
+// style: 1 = Star (*), 2 = Binary (0/1), 3 = Prime, 4 = Palindrome ('A'..)
+void golden_angle_sunflower_grid() {
+    int points, style;
+    double spread;
+    printf("Enter number of seeds/points (e.g. 90, max 250): ");
+    if (scanf("%d", &points) != 1) return;
+    printf("Enter radial spread factor (e.g. 1.15): ");
+    if (scanf("%lf", &spread) != 1) return;
+    printf("Choose style (1: Star, 2: Binary, 3: Prime, 4: Palindrome): ");
+    if (scanf("%d", &style) != 1) return;
 
+    if (points < 20) points = 90;
+    if (points > 250) points = 250;
+    if (spread < 0.5) spread = 1.15;
+
+    const int rows = 25;
+    const int cols = 45;
+    int canvas[25][45] = {0};
+    int order_map[25][45] = {0};
+
+    const double golden_angle = 2.399963229728653; // ~137.508 deg
+    double mid_r = (rows - 1) / 2.0;
+    double mid_c = (cols - 1) / 2.0;
+
+    for (int k = 1; k <= points; k++) {
+        double r = spread * sqrt((double)k);
+        double theta = k * golden_angle;
+
+        // تعويض عرض الخلية في الطرفية لظهور الدوامة بشكل متوازن
+        int c = (int)llround(mid_c + r * cos(theta) * 1.85);
+        int row = (int)llround(mid_r + r * sin(theta));
+
+        if (row >= 0 && row < rows && c >= 0 && c < cols) {
+            canvas[row][c] = 1;
+            if (order_map[row][c] == 0) {
+                order_map[row][c] = k;
+            }
+        }
+    }
+
+    int prime_val = 2;
+    int bin_val = 1;
+
+    for (int i = 0; i < rows; i++) {
+        for (int j = 0; j < cols; j++) {
+            if (i == rows / 2 && j == cols / 2) {
+                printf("%-3c", '+');
+            } else if (canvas[i][j]) {
+                if (style == 1) {
+                    printf("%-3c", '*');
+                } else if (style == 2) {
+                    printf("%-3d", bin_val);
+                    bin_val = !bin_val;
+                } else if (style == 3) {
+                    printf("%-3d", phyllotaxis_next_prime(&prime_val));
+                } else if (style == 4) {
+                    int mid = cols / 2;
+                    int offset = (mid - abs(j - mid)) / 2;
+                    if (offset < 0) offset = 0;
+                    if (offset > 25) offset = 25;
+                    printf("%-3c", 'A' + offset);
+                } else {
+                    printf("%-3c", '*');
+                }
+            } else {
+                printf("   ");
+            }
+        }
+        if (style == 2) {
+            bin_val = i % 2;
+        }
+        printf("\n");
+    }
+}
 
 
 
 
 
 int main(){   
-    voronoi_cells_grid();
+    golden_angle_sunflower_grid();
 
     
 
