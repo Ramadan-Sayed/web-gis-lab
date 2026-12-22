@@ -5403,14 +5403,122 @@ void kagome_trihex_grid() {
         printf("\n");
     }
 }
+static int heat_next_prime(int *p) {
+    while (1) {
+        int val = (*p)++;
+        if (val < 2) continue;
+        int ok = 1;
+        for (int d = 2; d <= val / d; d++) {
+            if (val % d == 0) {
+                ok = 0;
+                break;
+            }
+        }
+        if (ok) return val;
+    }
+}
+// style: 1 = Star (*), 2 = Binary (0/1), 3 = Prime, 4 = Palindrome ('A'..)
+void heat_diffusion_grid() {
+    int rows, cols, iterations, style;
+    printf("Enter grid rows (e.g. 15, max 25): ");
+    if (scanf("%d", &rows) != 1) return;
+    printf("Enter grid columns (e.g. 21, max 35): ");
+    if (scanf("%d", &cols) != 1) return;
+    printf("Enter diffusion iterations (e.g. 40): ");
+    if (scanf("%d", &iterations) != 1) return;
+    printf("Choose style (1: Star, 2: Binary, 3: Prime, 4: Palindrome): ");
+    if (scanf("%d", &style) != 1) return;
 
+    if (rows < 7) rows = 15;
+    if (rows > 25) rows = 25;
+    if (cols < 9) cols = 21;
+    if (cols > 35) cols = 35;
+    if (iterations < 5) iterations = 40;
+    if (iterations > 200) iterations = 200;
+
+    double temp[25][35] = {0.0};
+    double next_temp[25][35] = {0.0};
+
+    int src_r = rows / 2;
+    int src_c = cols / 2;
+    temp[src_r][src_c] = 100.0;
+
+    for (int it = 0; it < iterations; it++) {
+        for (int i = 0; i < rows; i++) {
+            for (int j = 0; j < cols; j++) {
+                if (i == src_r && j == src_c) {
+                    next_temp[i][j] = 100.0;
+                } else if (i == 0 || i == rows - 1 || j == 0 || j == cols - 1) {
+                    next_temp[i][j] = 0.0;
+                } else {
+                    next_temp[i][j] = 0.25 * (
+                        temp[i - 1][j] + temp[i + 1][j] +
+                        temp[i][j - 1] + temp[i][j + 1]
+                    );
+                }
+            }
+        }
+        for (int i = 0; i < rows; i++) {
+            for (int j = 0; j < cols; j++) {
+                temp[i][j] = next_temp[i][j];
+            }
+        }
+    }
+
+    int prime_val = 2;
+    int bin_val = 1;
+
+    for (int i = 0; i < rows; i++) {
+        for (int j = 0; j < cols; j++) {
+            double t = temp[i][j];
+            int is_source = (i == src_r && j == src_c);
+
+            // استخراج خطوط تساوي الحرارة عند مستويات محددة
+            int on_isotherm = 0;
+            if (!is_source) {
+                if ((t >= 45.0 && t <= 55.0) ||
+                    (t >= 20.0 && t <= 26.0) ||
+                    (t >= 7.0  && t <= 10.5)) {
+                    on_isotherm = 1;
+                }
+            }
+
+            if (is_source) {
+                printf("%-3c", '+');
+            } else if (on_isotherm) {
+                if (style == 1) {
+                    printf("%-3c", '*');
+                } else if (style == 2) {
+                    printf("%-3d", bin_val);
+                    bin_val = !bin_val;
+                } else if (style == 3) {
+                    printf("%-3d", heat_next_prime(&prime_val));
+                } else if (style == 4) {
+                    int mid = cols / 2;
+                    int offset = mid - abs(j - mid);
+                    if (offset < 0) offset = 0;
+                    if (offset > 25) offset = 25;
+                    printf("%-3c", 'A' + offset);
+                } else {
+                    printf("%-3c", '*');
+                }
+            } else {
+                printf("   ");
+            }
+        }
+        if (style == 2) {
+            bin_val = i % 2;
+        }
+        printf("\n");
+    }
+}
 
 
 
 
 
 int main(){   
-    kagome_trihex_grid();
+    heat_diffusion_grid();
 
     
 
