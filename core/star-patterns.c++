@@ -5150,12 +5150,106 @@ void knight_tour_grid() {
         printf("\n");
     }
 }
+static int voronoi_next_prime(int *p) {
+    while (1) {
+        int val = (*p)++;
+        if (val < 2) continue;
+        int ok = 1;
+        for (int d = 2; d <= val / d; d++) {
+            if (val % d == 0) {
+                ok = 0;
+                break;
+            }
+        }
+        if (ok) return val;
+    }
+}
+// style: 1 = Star (*), 2 = Binary (0/1), 3 = Prime, 4 = Palindrome ('A'..)
+void voronoi_cells_grid() {
+    int rows, cols, seed_count, style;
+    printf("Enter grid rows (e.g. 15): ");
+    if (scanf("%d", &rows) != 1) return;
+    printf("Enter grid columns (e.g. 21): ");
+    if (scanf("%d", &cols) != 1) return;
+    printf("Enter number of seed points (3 to 6, e.g. 4): ");
+    if (scanf("%d", &seed_count) != 1) return;
+    printf("Choose style (1: Star, 2: Binary, 3: Prime, 4: Palindrome): ");
+    if (scanf("%d", &style) != 1) return;
+
+    if (rows < 8) rows = 15;
+    if (cols < 10) cols = 21;
+    if (seed_count < 3) seed_count = 4;
+    if (seed_count > 6) seed_count = 6;
+
+    // توزيع نقاط بذرية متوازنة داخل الشبكة
+    double seed_r[6] = {rows * 0.25, rows * 0.28, rows * 0.75, rows * 0.72, rows * 0.50, rows * 0.18};
+    double seed_c[6] = {cols * 0.22, cols * 0.78, cols * 0.28, cols * 0.80, cols * 0.50, cols * 0.52};
+
+    double tol = 0.65;
+    int prime_val = 2;
+    int bin_val = 1;
+
+    for (int i = 0; i < rows; i++) {
+        for (int j = 0; j < cols; j++) {
+            double d1 = 1e9;
+            double d2 = 1e9;
+            int is_seed_center = 0;
+
+            for (int s = 0; s < seed_count; s++) {
+                double dy = (double)i - seed_r[s];
+                double dx = (double)j - seed_c[s];
+                double dist = sqrt(dy * dy * 2.0 + dx * dx);
+
+                if (dist < 0.85) {
+                    is_seed_center = 1;
+                }
+                if (dist < d1) {
+                    d2 = d1;
+                    d1 = dist;
+                } else if (dist < d2) {
+                    d2 = dist;
+                }
+            }
+
+            int on_boundary = (!is_seed_center && (d2 - d1) <= tol);
+
+            if (is_seed_center) {
+                printf("%-3c", '+');
+            } else if (on_boundary) {
+                if (style == 1) {
+                    printf("%-3c", '*');
+                } else if (style == 2) {
+                    printf("%-3d", bin_val);
+                    bin_val = !bin_val;
+                } else if (style == 3) {
+                    printf("%-3d", voronoi_next_prime(&prime_val));
+                } else if (style == 4) {
+                    int mid = cols / 2;
+                    int offset = mid - abs(j - mid);
+                    if (offset < 0) offset = 0;
+                    if (offset > 25) offset = 25;
+                    printf("%-3c", 'A' + offset);
+                } else {
+                    printf("%-3c", '*');
+                }
+            } else {
+                printf("   ");
+            }
+        }
+        if (style == 2) {
+            bin_val = i % 2;
+        }
+        printf("\n");
+    }
+}
+
+
 
 
 
 
 int main(){   
-    knight_tour_grid();
+    voronoi_cells_grid();
 
     
 
