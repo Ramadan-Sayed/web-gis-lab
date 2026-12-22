@@ -5330,13 +5330,87 @@ void golden_angle_sunflower_grid() {
         printf("\n");
     }
 }
+static int kagome_next_prime(int *p) {
+    while (1) {
+        int val = (*p)++;
+        if (val < 2) continue;
+        int ok = 1;
+        for (int d = 2; d <= val / d; d++) {
+            if (val % d == 0) {
+                ok = 0;
+                break;
+            }
+        }
+        if (ok) return val;
+    }
+}
+// style: 1 = Star (*), 2 = Binary (0/1), 3 = Prime, 4 = Palindrome ('A'..)
+void kagome_trihex_grid() {
+    int rows, cols, period, style;
+    printf("Enter grid rows (e.g. 15): ");
+    if (scanf("%d", &rows) != 1) return;
+    printf("Enter grid columns (e.g. 21): ");
+    if (scanf("%d", &cols) != 1) return;
+    printf("Enter lattice period (e.g. 4): ");
+    if (scanf("%d", &period) != 1) return;
+    printf("Choose style (1: Star, 2: Binary, 3: Prime, 4: Palindrome): ");
+    if (scanf("%d", &style) != 1) return;
+
+    if (rows < 8) rows = 15;
+    if (cols < 10) cols = 21;
+    if (period < 3) period = 4;
+
+    int prime_val = 2;
+    int bin_val = 1;
+
+    for (int i = 0; i < rows; i++) {
+        for (int j = 0; j < cols; j++) {
+            int skew = j / 2;
+            int line_h = (i % period == 0);
+            int line_d1 = ((i + skew) % period == 0);
+            int line_d2 = (((i - skew) % period + period) % period == 0);
+
+            int hits = line_h + line_d1 + line_d2;
+            int is_node = (hits >= 2);
+            int on_lattice = (hits >= 1);
+
+            if (is_node) {
+                printf("%-3c", '+');
+            } else if (on_lattice) {
+                if (style == 1) {
+                    printf("%-3c", '*');
+                } else if (style == 2) {
+                    printf("%-3d", bin_val);
+                    bin_val = !bin_val;
+                } else if (style == 3) {
+                    printf("%-3d", kagome_next_prime(&prime_val));
+                } else if (style == 4) {
+                    int mid = cols / 2;
+                    int offset = mid - abs(j - mid);
+                    if (offset < 0) offset = 0;
+                    if (offset > 25) offset = 25;
+                    printf("%-3c", 'A' + offset);
+                } else {
+                    printf("%-3c", '*');
+                }
+            } else {
+                printf("   ");
+            }
+        }
+        if (style == 2) {
+            bin_val = i % 2;
+        }
+        printf("\n");
+    }
+}
+
 
 
 
 
 
 int main(){   
-    golden_angle_sunflower_grid();
+    kagome_trihex_grid();
 
     
 
