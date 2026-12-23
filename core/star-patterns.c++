@@ -5590,12 +5590,72 @@ void chladni_plate_grid() {
         printf("\n");
     }
 }
+// style: 1 = Star (*), 2 = Binary (0/1), 3 = Prime, 4 = Palindrome ('A'..)
+void polar_rose_grid() {
+    int radius, petals_k, style;
+    printf("Enter max rose radius (e.g. 6): ");
+    if (scanf("%d", &radius) != 1) return;
+    printf("Enter petal parameter k (e.g. 3 or 4): ");
+    if (scanf("%d", &petals_k) != 1) return;
+    printf("Choose style (1: Star, 2: Binary, 3: Prime, 4: Palindrome): ");
+    if (scanf("%d", &style) != 1) return;
+
+    if (radius < 3) radius = 6;
+    if (petals_k < 2) petals_k = 3;
+
+    int center = radius + 2;
+    int size = 2 * center + 1;
+
+    int prime_val = 2;
+    int bin_val = 1;
+
+    for (int i = 0; i < size; i++) {
+        for (int j = 0; j < size; j++) {
+            double dy = (double)(i - center);
+            double dx = (double)(j - center);
+            double r = sqrt(dy * dy * 2.0 + dx * dx);
+            double theta = atan2(dy, dx);
+
+            double target_r = radius * fabs(cos(petals_k * theta));
+            int is_center = (i == center && j == center);
+            int on_petal = (!is_center && fabs(r - target_r) <= 0.55 && r <= radius + 0.5);
+
+            if (is_center) {
+                printf("%-3c", '+');
+            } else if (on_petal) {
+                if (style == 1) {
+                    printf("%-3c", '*');
+                } else if (style == 2) {
+                    printf("%-3d", bin_val);
+                    bin_val = !bin_val;
+                } else if (style == 3) {
+                    printf("%-3d", rose_next_prime(&prime_val));
+                } else if (style == 4) {
+                    int mid = size / 2;
+                    int offset = mid - abs(j - mid);
+                    if (offset < 0) offset = 0;
+                    if (offset > 25) offset = 25;
+                    printf("%-3c", 'A' + offset);
+                } else {
+                    printf("%-3c", '*');
+                }
+            } else {
+                printf("   ");
+            }
+        }
+        if (style == 2) {
+            bin_val = i % 2;
+        }
+        printf("\n");
+    }
+}
+
 
 
 
 
 int main(){   
-    chladni_plate_grid();
+    polar_rose_grid();
 
     
 
