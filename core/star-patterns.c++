@@ -5512,13 +5512,90 @@ void heat_diffusion_grid() {
         printf("\n");
     }
 }
+static int chladni_next_prime(int *p) {
+    while (1) {
+        int val = (*p)++;
+        if (val < 2) continue;
+        int ok = 1;
+        for (int d = 2; d <= val / d; d++) {
+            if (val % d == 0) {
+                ok = 0;
+                break;
+            }
+        }
+        if (ok) return val;
+    }
+}
+// style: 1 = Star (*), 2 = Binary (0/1), 3 = Prime, 4 = Palindrome ('A'..)
+void chladni_plate_grid() {
+    int rows, cols, mode_m, mode_n, style;
+    printf("Enter grid rows (e.g. 19): ");
+    if (scanf("%d", &rows) != 1) return;
+    printf("Enter grid columns (e.g. 27): ");
+    if (scanf("%d", &cols) != 1) return;
+    printf("Enter harmonic mode m (e.g. 3): ");
+    if (scanf("%d", &mode_m) != 1) return;
+    printf("Enter harmonic mode n (e.g. 5): ");
+    if (scanf("%d", &mode_n) != 1) return;
+    printf("Choose style (1: Star, 2: Binary, 3: Prime, 4: Palindrome): ");
+    if (scanf("%d", &style) != 1) return;
 
+    if (rows < 9) rows = 19;
+    if (cols < 11) cols = 27;
+    if (mode_m < 1) mode_m = 3;
+    if (mode_n < 1) mode_n = 5;
+    if (mode_m == mode_n) mode_n++;
+
+    double threshold = 0.14;
+    int prime_val = 2;
+    int bin_val = 1;
+
+    for (int i = 0; i < rows; i++) {
+        double y = (rows > 1) ? (2.0 * i / (rows - 1) - 1.0) : 0.0;
+        for (int j = 0; j < cols; j++) {
+            double x = (cols > 1) ? (2.0 * j / (cols - 1) - 1.0) : 0.0;
+
+            double wave = cos(mode_n * M_PI * x) * cos(mode_m * M_PI * y)
+                        - cos(mode_m * M_PI * x) * cos(mode_n * M_PI * y);
+
+            int on_nodal_line = (fabs(wave) <= threshold);
+            int is_center = (i == rows / 2 && j == cols / 2);
+
+            if (is_center) {
+                printf("%-3c", '+');
+            } else if (on_nodal_line) {
+                if (style == 1) {
+                    printf("%-3c", '*');
+                } else if (style == 2) {
+                    printf("%-3d", bin_val);
+                    bin_val = !bin_val;
+                } else if (style == 3) {
+                    printf("%-3d", chladni_next_prime(&prime_val));
+                } else if (style == 4) {
+                    int mid = cols / 2;
+                    int offset = mid - abs(j - mid);
+                    if (offset < 0) offset = 0;
+                    if (offset > 25) offset = 25;
+                    printf("%-3c", 'A' + offset);
+                } else {
+                    printf("%-3c", '*');
+                }
+            } else {
+                printf("   ");
+            }
+        }
+        if (style == 2) {
+            bin_val = i % 2;
+        }
+        printf("\n");
+    }
+}
 
 
 
 
 int main(){   
-    heat_diffusion_grid();
+    chladni_plate_grid();
 
     
 
