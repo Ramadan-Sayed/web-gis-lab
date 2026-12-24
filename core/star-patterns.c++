@@ -5718,7 +5718,99 @@ void cardioid_heart_grid() {
         printf("\n");
     }
 }
+static int dipole_next_prime(int *p) {
+    while (1) {
+        int val = (*p)++;
+        if (val < 2) continue;
+        int ok = 1;
+        for (int d = 2; d <= val / d; d++) {
+            if (val % d == 0) {
+                ok = 0;
+                break;
+            }
+        }
+        if (ok) return val;
+    }
+}
+// style: 1 = Star (*), 2 = Binary (0/1), 3 = Prime, 4 = Palindrome ('A'..)
+void dipole_field_grid() {
+    int rows, cols, pole_offset, style;
+    printf("Enter grid rows (e.g. 15): ");
+    if (scanf("%d", &rows) != 1) return;
+    printf("Enter grid columns (e.g. 25): ");
+    if (scanf("%d", &cols) != 1) return;
+    printf("Enter pole offset from center (e.g. 5): ");
+    if (scanf("%d", &pole_offset) != 1) return;
+    printf("Choose style (1: Star, 2: Binary, 3: Prime, 4: Palindrome): ");
+    if (scanf("%d", &style) != 1) return;
 
+    if (rows < 9) rows = 15;
+    if (cols < 15) cols = 25;
+    if (pole_offset < 2) pole_offset = 5;
+    if (pole_offset > cols / 2 - 2) pole_offset = cols / 2 - 2;
+
+    int mid_r = rows / 2;
+    int mid_c = cols / 2;
+    int pos_c = mid_c - pole_offset;
+    int neg_c = mid_c + pole_offset;
+
+    int prime_val = 2;
+    int bin_val = 1;
+
+    for (int i = 0; i < rows; i++) {
+        for (int j = 0; j < cols; j++) {
+            if (i == mid_r && j == pos_c) {
+                printf("%-3c", '+');
+                continue;
+            }
+            if (i == mid_r && j == neg_c) {
+                printf("%-3c", '-');
+                continue;
+            }
+
+            double dy = (double)(i - mid_r);
+            double dx1 = (double)(j - pos_c);
+            double dx2 = (double)(j - neg_c);
+
+            double r1 = sqrt(dy * dy * 2.0 + dx1 * dx1);
+            double r2 = sqrt(dy * dy * 2.0 + dx2 * dx2);
+
+            double potential = (1.0 / (r1 + 0.5)) - (1.0 / (r2 + 0.5));
+            double abs_v = fabs(potential);
+
+            // خطوط تساوي جهد متناظرة حول القطبين
+            int on_equipotential = (
+                fabs(abs_v - 0.12) <= 0.025 ||
+                fabs(abs_v - 0.25) <= 0.030 ||
+                fabs(abs_v - 0.42) <= 0.035
+            );
+
+            if (on_equipotential) {
+                if (style == 1) {
+                    printf("%-3c", '*');
+                } else if (style == 2) {
+                    printf("%-3d", bin_val);
+                    bin_val = !bin_val;
+                } else if (style == 3) {
+                    printf("%-3d", dipole_next_prime(&prime_val));
+                } else if (style == 4) {
+                    int offset = mid_c - abs(j - mid_c);
+                    if (offset < 0) offset = 0;
+                    if (offset > 25) offset = 25;
+                    printf("%-3c", 'A' + offset);
+                } else {
+                    printf("%-3c", '*');
+                }
+            } else {
+                printf("   ");
+            }
+        }
+        if (style == 2) {
+            bin_val = i % 2;
+        }
+        printf("\n");
+    }
+}
 
 
 
@@ -5727,7 +5819,8 @@ void cardioid_heart_grid() {
 
 
 int main(){   
-    cardioid_heart_grid();
+    dipole_field_grid();
+    main();
 
     
 
