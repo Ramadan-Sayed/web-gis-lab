@@ -5886,14 +5886,84 @@ void lemniscate_infinity_grid() {
         printf("\n");
     }
 }
+static int astroid_next_prime(int *p) {
+    while (1) {
+        int val = (*p)++;
+        if (val < 2) continue;
+        int ok = 1;
+        for (int d = 2; d <= val / d; d++) {
+            if (val % d == 0) {
+                ok = 0;
+                break;
+            }
+        }
+        if (ok) return val;
+    }
+}
+// style: 1 = Star (*), 2 = Binary (0/1), 3 = Prime, 4 = Palindrome ('A'..)
+void astroid_star_grid() {
+    int rows, cols, style;
+    printf("Enter grid rows (e.g. 15): ");
+    if (scanf("%d", &rows) != 1) return;
+    printf("Enter grid columns (e.g. 21): ");
+    if (scanf("%d", &cols) != 1) return;
+    printf("Choose style (1: Star, 2: Binary, 3: Prime, 4: Palindrome): ");
+    if (scanf("%d", &style) != 1) return;
 
+    if (rows < 9) rows = 15;
+    if (cols < 11) cols = 21;
+
+    double threshold = 0.085;
+    int mid_r = rows / 2;
+    int mid_c = cols / 2;
+
+    int prime_val = 2;
+    int bin_val = 1;
+
+    for (int i = 0; i < rows; i++) {
+        double y = -1.15 + (2.30 * i) / (rows - 1);
+        for (int j = 0; j < cols; j++) {
+            double x = -1.15 + (2.30 * j) / (cols - 1);
+
+            double f = pow(fabs(x), 2.0 / 3.0) + pow(fabs(y), 2.0 / 3.0);
+            int is_center = (i == mid_r && j == mid_c);
+            int on_curve = (!is_center && fabs(f - 1.0) <= threshold);
+
+            if (is_center) {
+                printf("%-3c", '+');
+            } else if (on_curve) {
+                if (style == 1) {
+                    printf("%-3c", '*');
+                } else if (style == 2) {
+                    printf("%-3d", bin_val);
+                    bin_val = !bin_val;
+                } else if (style == 3) {
+                    printf("%-3d", astroid_next_prime(&prime_val));
+                } else if (style == 4) {
+                    int offset = mid_c - abs(j - mid_c);
+                    if (offset < 0) offset = 0;
+                    if (offset > 25) offset = 25;
+                    printf("%-3c", 'A' + offset);
+                } else {
+                    printf("%-3c", '*');
+                }
+            } else {
+                printf("   ");
+            }
+        }
+        if (style == 2) {
+            bin_val = i % 2;
+        }
+        printf("\n");
+    }
+}
 
 
 
 
 
 int main(){   
-    lemniscate_infinity_grid();
+    astroid_star_grid();
     main();
 
     
