@@ -6036,7 +6036,77 @@ void superellipse_squircle_grid() {
         printf("\n");
     }
 }
+static int basket_next_prime(int *p) {
+    while (1) {
+        int val = (*p)++;
+        if (val < 2) continue;
+        int ok = 1;
+        for (int d = 2; d <= val / d; d++) {
+            if (val % d == 0) {
+                ok = 0;
+                break;
+            }
+        }
+        if (ok) return val;
+    }
+}
+// style: 1 = Star (*), 2 = Binary (0/1), 3 = Prime, 4 = Palindrome ('A'..)
+void basketweave_lattice_grid() {
+    int rows, cols, block, style;
+    printf("Enter grid rows (e.g. 16): ");
+    if (scanf("%d", &rows) != 1) return;
+    printf("Enter grid columns (e.g. 16): ");
+    if (scanf("%d", &cols) != 1) return;
+    printf("Enter weave block size (e.g. 4): ");
+    if (scanf("%d", &block) != 1) return;
+    printf("Choose style (1: Star, 2: Binary, 3: Prime, 4: Palindrome): ");
+    if (scanf("%d", &style) != 1) return;
 
+    if (rows < 6) rows = 16;
+    if (cols < 6) cols = 16;
+    if (block < 2) block = 4;
+
+    int prime_val = 2;
+    int bin_val = 1;
+
+    for (int i = 0; i < rows; i++) {
+        int bi = i / block;
+        int li = i % block;
+
+        for (int j = 0; j < cols; j++) {
+            int bj = j / block;
+            int lj = j % block;
+
+            int horizontal_block = ((bi + bj) % 2 == 0);
+            int on_strand = horizontal_block ? (li % 2 == 0) : (lj % 2 == 0);
+
+            if (on_strand) {
+                if (style == 1) {
+                    printf("%-3c", '*');
+                } else if (style == 2) {
+                    printf("%-3d", bin_val);
+                    bin_val = !bin_val;
+                } else if (style == 3) {
+                    printf("%-3d", basket_next_prime(&prime_val));
+                } else if (style == 4) {
+                    int mid = cols / 2;
+                    int offset = mid - abs(j - mid);
+                    if (offset < 0) offset = 0;
+                    if (offset > 25) offset = 25;
+                    printf("%-3c", 'A' + offset);
+                } else {
+                    printf("%-3c", '*');
+                }
+            } else {
+                printf("   ");
+            }
+        }
+        if (style == 2) {
+            bin_val = i % 2;
+        }
+        printf("\n");
+    }
+}
 
 
 
@@ -6045,7 +6115,7 @@ void superellipse_squircle_grid() {
 
 
 int main(){   
-    superellipse_squircle_grid();
+    basketweave_lattice_grid();
     main();
 
     
