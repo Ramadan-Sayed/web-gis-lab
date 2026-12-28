@@ -6189,14 +6189,90 @@ void greek_key_meander_grid() {
         }
     }
 }
+static int herringbone_next_prime(int *p) {
+    while (1) {
+        int val = (*p)++;
+        if (val < 2) continue;
+        int ok = 1;
+        for (int d = 2; d <= val / d; d++) {
+            if (val % d == 0) {
+                ok = 0;
+                break;
+            }
+        }
+        if (ok) return val;
+    }
+}
+// style: 1 = Star (*), 2 = Binary (0/1), 3 = Prime, 4 = Palindrome ('A'..)
+void herringbone_parquet_grid() {
+    int rows, cols, stripe_w, step, style;
+    printf("Enter grid rows (e.g. 14): ");
+    if (scanf("%d", &rows) != 1) return;
+    printf("Enter grid columns (e.g. 18): ");
+    if (scanf("%d", &cols) != 1) return;
+    printf("Enter herringbone stripe width (e.g. 4): ");
+    if (scanf("%d", &stripe_w) != 1) return;
+    printf("Enter line spacing step (e.g. 3): ");
+    if (scanf("%d", &step) != 1) return;
+    printf("Choose style (1: Star, 2: Binary, 3: Prime, 4: Palindrome): ");
+    if (scanf("%d", &style) != 1) return;
 
+    if (rows < 6) rows = 14;
+    if (cols < 8) cols = 18;
+    if (stripe_w < 2) stripe_w = 4;
+    if (step < 2) step = 3;
+
+    int prime_val = 2;
+    int bin_val = 1;
+
+    for (int i = 0; i < rows; i++) {
+        for (int j = 0; j < cols; j++) {
+            int band = j / stripe_w;
+            int local_j = j % stripe_w;
+            int on_plank = 0;
+
+            if (band % 2 == 0) {
+                on_plank = (((i + local_j) % step) == 0);
+            } else {
+                // عكس الميل عند الحد الفاصل بين الشريحتين لتكوين رأس السهم
+                int mirror_j = (stripe_w - 1) - local_j;
+                on_plank = (((i + mirror_j) % step) == 0);
+            }
+
+            if (on_plank) {
+                if (style == 1) {
+                    printf("%-3c", '*');
+                } else if (style == 2) {
+                    printf("%-3d", bin_val);
+                    bin_val = !bin_val;
+                } else if (style == 3) {
+                    printf("%-3d", herringbone_next_prime(&prime_val));
+                } else if (style == 4) {
+                    int mid = cols / 2;
+                    int offset = mid - abs(j - mid);
+                    if (offset < 0) offset = 0;
+                    if (offset > 25) offset = 25;
+                    printf("%-3c", 'A' + offset);
+                } else {
+                    printf("%-3c", '*');
+                }
+            } else {
+                printf("   ");
+            }
+        }
+        if (style == 2) {
+            bin_val = i % 2;
+        }
+        printf("\n");
+    }
+}
 
 
 
 
 
 int main(){   
-    greek_key_meander_grid();
+    herringbone_parquet_grid();
     main();
 
     
