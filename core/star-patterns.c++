@@ -6360,12 +6360,102 @@ void seigaiha_wave_scales_grid() {
         printf("\n");
     }
 }
+static int octagram_next_prime(int *p) {
+    while (1) {
+        int val = (*p)++;
+        if (val < 2) continue;
+        int ok = 1;
+        for (int d = 2; d <= val / d; d++) {
+            if (val % d == 0) {
+                ok = 0;
+                break;
+            }
+        }
+        if (ok) return val;
+    }
+}
+// style: 1 = Star (*), 2 = Binary (0/1), 3 = Prime, 4 = Palindrome ('A'..)
+void islamic_octagram_tile_grid() {
+    int tiles_y, tiles_x, tile_size, style;
+    printf("Enter vertical tile repeats (e.g. 2): ");
+    if (scanf("%d", &tiles_y) != 1) return;
+    printf("Enter horizontal tile repeats (e.g. 2): ");
+    if (scanf("%d", &tiles_x) != 1) return;
+    printf("Enter odd tile size (e.g. 11): ");
+    if (scanf("%d", &tile_size) != 1) return;
+    printf("Choose style (1: Star, 2: Binary, 3: Prime, 4: Palindrome): ");
+    if (scanf("%d", &style) != 1) return;
+
+    if (tiles_y < 1) tiles_y = 2;
+    if (tiles_x < 1) tiles_x = 2;
+    if (tile_size < 7) tile_size = 11;
+    if (tile_size % 2 == 0) tile_size++; // ضمان وجود مركز واضح للبلاطة
+
+    int mid = tile_size / 2;
+    int r_square = mid - 1;                   // نصف ضلع المربع (0°)
+    int r_diamond = (int)(r_square * 1.42);   // نصف قطر المعين (45°)
+    if (r_diamond > mid) r_diamond = mid;
+
+    int total_rows = tiles_y * tile_size;
+    int total_cols = tiles_x * tile_size;
+
+    int prime_val = 2;
+    int bin_val = 1;
+
+    for (int i = 0; i < total_rows; i++) {
+        int li = i % tile_size;
+        int dy = abs(li - mid);
+
+        for (int j = 0; j < total_cols; j++) {
+            int lj = j % tile_size;
+            int dx = abs(lj - mid);
+
+            int max_d = (dx > dy) ? dx : dy;
+            int manhattan = dx + dy;
+
+            int on_square = (max_d == r_square);
+            int on_diamond = (manhattan == r_diamond);
+            int is_center = (dx == 0 && dy == 0);
+
+            if (is_center) {
+                printf("%-3c", '+');
+            } else if (on_square || on_diamond) {
+                if (style == 1) {
+                    printf("%-3c", '*');
+                } else if (style == 2) {
+                    printf("%-3d", bin_val);
+                    bin_val = !bin_val;
+                } else if (style == 3) {
+                    printf("%-3d", octagram_next_prime(&prime_val));
+                } else if (style == 4) {
+                    int center_c = total_cols / 2;
+                    int offset = center_c - abs(j - center_c);
+                    if (offset < 0) offset = 0;
+                    if (offset > 25) offset = 25;
+                    printf("%-3c", 'A' + offset);
+                } else {
+                    printf("%-3c", '*');
+                }
+            } else {
+                printf("   ");
+            }
+        }
+        if (style == 2) {
+            bin_val = i % 2;
+        }
+        printf("\n");
+    }
+}
+
+
+
+
 
 
 
 
 int main(){   
-    seigaiha_wave_scales_grid();
+    islamic_octagram_tile_grid();
     main();
 
     
