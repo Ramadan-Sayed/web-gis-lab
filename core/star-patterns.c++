@@ -6266,13 +6266,106 @@ void herringbone_parquet_grid() {
         printf("\n");
     }
 }
+static int seigaiha_next_prime(int *p) {
+    while (1) {
+        int val = (*p)++;
+        if (val < 2) continue;
+        int ok = 1;
+        for (int d = 2; d <= val / d; d++) {
+            if (val % d == 0) {
+                ok = 0;
+                break;
+            }
+        }
+        if (ok) return val;
+    }
+}
+// style: 1 = Star (*), 2 = Binary (0/1), 3 = Prime, 4 = Palindrome ('A'..)
+void seigaiha_wave_scales_grid() {
+    int rows, cols, radius, ring_step, style;
+    printf("Enter grid rows (e.g. 16): ");
+    if (scanf("%d", &rows) != 1) return;
+    printf("Enter grid columns (e.g. 24): ");
+    if (scanf("%d", &cols) != 1) return;
+    printf("Enter wave radius (e.g. 5): ");
+    if (scanf("%d", &radius) != 1) return;
+    printf("Enter ring spacing step (e.g. 2): ");
+    if (scanf("%d", &ring_step) != 1) return;
+    printf("Choose style (1: Star, 2: Binary, 3: Prime, 4: Palindrome): ");
+    if (scanf("%d", &style) != 1) return;
 
+    if (rows < 8) rows = 16;
+    if (cols < 12) cols = 24;
+    if (radius < 3) radius = 5;
+    if (ring_step < 1) ring_step = 2;
+
+    int prime_val = 2;
+    int bin_val = 1;
+    int row_spacing = radius;
+    int col_spacing = radius * 2;
+
+    for (int i = 0; i < rows; i++) {
+        for (int j = 0; j < cols; j++) {
+            int on_wave = 0;
+            int found_front = 0;
+
+            // فحص مراكز الأقواس من الأسفل للأعلى لتحقيق التراكب (الأمامي يغطي الخلفي)
+            int max_row_idx = (rows + radius) / row_spacing + 1;
+            for (int r_idx = max_row_idx; r_idx >= 0 && !found_front; r_idx--) {
+                int cy = r_idx * row_spacing;
+                if (cy < i) continue; // نرسم النصف العلوي فقط لكل قوس
+
+                int x_offset = (r_idx % 2 == 0) ? 0 : radius;
+                for (int c_idx = -1; c_idx <= (cols / col_spacing) + 2; c_idx++) {
+                    int cx = c_idx * col_spacing + x_offset;
+                    double dx = (double)(j - cx);
+                    double dy = (double)(i - cy);
+                    double dist = sqrt(dx * dx + dy * dy);
+
+                    if (dist <= (double)radius) {
+                        found_front = 1;
+                        int idist = (int)(dist + 0.5);
+                        if (idist % ring_step == 0 || idist == radius) {
+                            on_wave = 1;
+                        }
+                        break;
+                    }
+                }
+            }
+
+            if (on_wave) {
+                if (style == 1) {
+                    printf("%-3c", '*');
+                } else if (style == 2) {
+                    printf("%-3d", bin_val);
+                    bin_val = !bin_val;
+                } else if (style == 3) {
+                    printf("%-3d", seigaiha_next_prime(&prime_val));
+                } else if (style == 4) {
+                    int mid = cols / 2;
+                    int offset = mid - abs(j - mid);
+                    if (offset < 0) offset = 0;
+                    if (offset > 25) offset = 25;
+                    printf("%-3c", 'A' + offset);
+                } else {
+                    printf("%-3c", '*');
+                }
+            } else {
+                printf("   ");
+            }
+        }
+        if (style == 2) {
+            bin_val = i % 2;
+        }
+        printf("\n");
+    }
+}
 
 
 
 
 int main(){   
-    herringbone_parquet_grid();
+    seigaiha_wave_scales_grid();
     main();
 
     
