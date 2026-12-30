@@ -6446,7 +6446,102 @@ void islamic_octagram_tile_grid() {
         printf("\n");
     }
 }
+static int log_spiral_next_prime(int *p) {
+    while (1) {
+        int val = (*p)++;
+        if (val < 2) continue;
+        int ok = 1;
+        for (int d = 2; d <= val / d; d++) {
+            if (val % d == 0) {
+                ok = 0;
+                break;
+            }
+        }
+        if (ok) return val;
+    }
+}
+// style: 1 = Star (*), 2 = Binary (0/1), 3 = Prime, 4 = Palindrome ('A'..)
+void logarithmic_spiral_grid() {
+    int rows, cols, arms, style;
+    double tightness;
+    printf("Enter grid rows (e.g. 17): ");
+    if (scanf("%d", &rows) != 1) return;
+    printf("Enter grid columns (e.g. 25): ");
+    if (scanf("%d", &cols) != 1) return;
+    printf("Enter number of spiral arms (e.g. 2 or 3): ");
+    if (scanf("%d", &arms) != 1) return;
+    printf("Enter growth rate b (e.g. 0.25): ");
+    if (scanf("%lf", &tightness) != 1) return;
+    printf("Choose style (1: Star, 2: Binary, 3: Prime, 4: Palindrome): ");
+    if (scanf("%d", &style) != 1) return;
 
+    if (rows < 9) rows = 17;
+    if (cols < 13) cols = 25;
+    if (arms < 1) arms = 2;
+    if (tightness <= 0.05) tightness = 0.25;
+
+    const double PI = 3.14159265358979323846;
+    double two_pi = 2.0 * PI;
+    double arm_period = two_pi / (double)arms;
+    double threshold = 0.36;
+
+    int mid_r = rows / 2;
+    int mid_c = cols / 2;
+    int prime_val = 2;
+    int bin_val = 1;
+
+    for (int i = 0; i < rows; i++) {
+        double y = (double)(i - mid_r) * 1.15; // تعويض نسبة ارتفاع السطر في الطرفية
+        for (int j = 0; j < cols; j++) {
+            double x = (double)(j - mid_c);
+
+            int is_center = (i == mid_r && j == mid_c);
+            double r = sqrt(x * x + y * y);
+
+            int on_arm = 0;
+            if (!is_center && r > 0.5) {
+                double theta = atan2(y, x);
+                if (theta < 0) theta += two_pi;
+
+                double target = log(r) / tightness;
+                double diff = fmod(target - theta, arm_period);
+                if (diff < 0) diff += arm_period;
+
+                // قياس أقرب مسافة دورية للذراع
+                double dist_to_arm = (diff < arm_period - diff) ? diff : (arm_period - diff);
+                if (dist_to_arm <= threshold) {
+                    on_arm = 1;
+                }
+            }
+
+            if (is_center) {
+                printf("%-3c", '+');
+            } else if (on_arm) {
+                if (style == 1) {
+                    printf("%-3c", '*');
+                } else if (style == 2) {
+                    printf("%-3d", bin_val);
+                    bin_val = !bin_val;
+                } else if (style == 3) {
+                    printf("%-3d", log_spiral_next_prime(&prime_val));
+                } else if (style == 4) {
+                    int offset = mid_c - abs(j - mid_c);
+                    if (offset < 0) offset = 0;
+                    if (offset > 25) offset = 25;
+                    printf("%-3c", 'A' + offset);
+                } else {
+                    printf("%-3c", '*');
+                }
+            } else {
+                printf("   ");
+            }
+        }
+        if (style == 2) {
+            bin_val = i % 2;
+        }
+        printf("\n");
+    }
+}
 
 
 
@@ -6455,7 +6550,7 @@ void islamic_octagram_tile_grid() {
 
 
 int main(){   
-    islamic_octagram_tile_grid();
+    logarithmic_spiral_grid();
     main();
 
     
