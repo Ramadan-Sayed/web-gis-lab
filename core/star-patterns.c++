@@ -6542,7 +6542,93 @@ void logarithmic_spiral_grid() {
         printf("\n");
     }
 }
+static int moire_next_prime(int *p) {
+    while (1) {
+        int val = (*p)++;
+        if (val < 2) continue;
+        int ok = 1;
+        for (int d = 2; d <= val / d; d++) {
+            if (val % d == 0) {
+                ok = 0;
+                break;
+            }
+        }
+        if (ok) return val;
+    }
+}
+// style: 1 = Star (*), 2 = Binary (0/1), 3 = Prime, 4 = Palindrome ('A'..)
+void moire_interference_grid() {
+    int rows, cols, separation, wavelength, style;
+    printf("Enter grid rows (e.g. 17): ");
+    if (scanf("%d", &rows) != 1) return;
+    printf("Enter grid columns (e.g. 27): ");
+    if (scanf("%d", &cols) != 1) return;
+    printf("Enter half-distance between two centers (e.g. 4): ");
+    if (scanf("%d", &separation) != 1) return;
+    printf("Enter wave ring period (e.g. 2 or 3): ");
+    if (scanf("%d", &wavelength) != 1) return;
+    printf("Choose style (1: Star, 2: Binary, 3: Prime, 4: Palindrome): ");
+    if (scanf("%d", &style) != 1) return;
 
+    if (rows < 9) rows = 17;
+    if (cols < 15) cols = 27;
+    if (separation < 1) separation = 4;
+    if (wavelength < 1) wavelength = 2;
+
+    int mid_r = rows / 2;
+    int mid_c = cols / 2;
+    int c1_x = mid_c - separation;
+    int c2_x = mid_c + separation;
+
+    int prime_val = 2;
+    int bin_val = 1;
+
+    for (int i = 0; i < rows; i++) {
+        for (int j = 0; j < cols; j++) {
+            int is_source1 = (i == mid_r && j == c1_x);
+            int is_source2 = (i == mid_r && j == c2_x);
+
+            double dy = (double)(i - mid_r) * 1.15; // تعويض ارتفاع السطر في الطرفية
+            double dx1 = (double)(j - c1_x);
+            double dx2 = (double)(j - c2_x);
+
+            double d1 = sqrt(dx1 * dx1 + dy * dy);
+            double d2 = sqrt(dx2 * dx2 + dy * dy);
+
+            int ring1 = ((int)(d1 + 0.5) / wavelength) % 2;
+            int ring2 = ((int)(d2 + 0.5) / wavelength) % 2;
+
+            // تداخل بنّاء عند تطابق الطور (XOR == 0)
+            int constructive = (ring1 == ring2);
+
+            if (is_source1 || is_source2) {
+                printf("%-3c", '+');
+            } else if (constructive) {
+                if (style == 1) {
+                    printf("%-3c", '*');
+                } else if (style == 2) {
+                    printf("%-3d", bin_val);
+                    bin_val = !bin_val;
+                } else if (style == 3) {
+                    printf("%-3d", moire_next_prime(&prime_val));
+                } else if (style == 4) {
+                    int offset = mid_c - abs(j - mid_c);
+                    if (offset < 0) offset = 0;
+                    if (offset > 25) offset = 25;
+                    printf("%-3c", 'A' + offset);
+                } else {
+                    printf("%-3c", '*');
+                }
+            } else {
+                printf("   ");
+            }
+        }
+        if (style == 2) {
+            bin_val = i % 2;
+        }
+        printf("\n");
+    }
+}
 
 
 
@@ -6550,7 +6636,7 @@ void logarithmic_spiral_grid() {
 
 
 int main(){   
-    logarithmic_spiral_grid();
+    moire_interference_grid();
     main();
 
     
