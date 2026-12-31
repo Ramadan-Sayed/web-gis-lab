@@ -6703,13 +6703,99 @@ void truchet_tiles_grid() {
         printf("\n");
     }
 }
+static int cassini_next_prime(int *p) {
+    while (1) {
+        int val = (*p)++;
+        if (val < 2) continue;
+        int ok = 1;
+        for (int d = 2; d <= val / d; d++) {
+            if (val % d == 0) {
+                ok = 0;
+                break;
+            }
+        }
+        if (ok) return val;
+    }
+}
+// style: 1 = Star (*), 2 = Binary (0/1), 3 = Prime, 4 = Palindrome ('A'..)
+void cassini_oval_grid() {
+    int rows, cols, style;
+    printf("Enter grid rows (e.g. 15): ");
+    if (scanf("%d", &rows) != 1) return;
+    printf("Enter grid columns (e.g. 27): ");
+    if (scanf("%d", &cols) != 1) return;
+    printf("Choose style (1: Star, 2: Binary, 3: Prime, 4: Palindrome): ");
+    if (scanf("%d", &style) != 1) return;
+
+    if (rows < 9) rows = 15;
+    if (cols < 15) cols = 27;
+
+    double a = 1.0;
+    double a2 = a * a;
+    int mid_r = rows / 2;
+    int mid_c = cols / 2;
+
+    // موقع البؤرتين على الشبكة للتمييز برمز '+'
+    int f1_c = (int)(mid_c - (cols - 1) * (a / 4.2));
+    int f2_c = (int)(mid_c + (cols - 1) * (a / 4.2));
+
+    int prime_val = 2;
+    int bin_val = 1;
+
+    for (int i = 0; i < rows; i++) {
+        double y = -1.15 + (2.30 * i) / (rows - 1);
+        for (int j = 0; j < cols; j++) {
+            double x = -2.10 + (4.20 * j) / (cols - 1);
+
+            double d1 = sqrt((x + a) * (x + a) + y * y);
+            double d2 = sqrt((x - a) * (x - a) + y * y);
+            double prod = d1 * d2;
+
+            // ثلاث طبقات كنتورية: حلقتان منفصلتان، عقدة حرجة، غلاف متصل
+            int on_inner = (fabs(prod - 0.65 * a2) <= 0.14);
+            int on_critical = (fabs(prod - 1.00 * a2) <= 0.12);
+            int on_outer = (fabs(prod - 1.65 * a2) <= 0.16);
+            int is_focus = (i == mid_r && (j == f1_c || j == f2_c));
+
+            if (is_focus) {
+                printf("%-3c", '+');
+            } else if (on_inner || on_critical || on_outer) {
+                if (style == 1) {
+                    printf("%-3c", '*');
+                } else if (style == 2) {
+                    printf("%-3d", bin_val);
+                    bin_val = !bin_val;
+                } else if (style == 3) {
+                    printf("%-3d", cassini_next_prime(&prime_val));
+                } else if (style == 4) {
+                    int offset = mid_c - abs(j - mid_c);
+                    if (offset < 0) offset = 0;
+                    if (offset > 25) offset = 25;
+                    printf("%-3c", 'A' + offset);
+                } else {
+                    printf("%-3c", '*');
+                }
+            } else {
+                printf("   ");
+            }
+        }
+        if (style == 2) {
+            bin_val = i % 2;
+        }
+        printf("\n");
+    }
+}
+
+
+
+
 
 
 
 
 
 int main(){   
-    truchet_tiles_grid();
+    cassini_oval_grid();
     main();
 
     
