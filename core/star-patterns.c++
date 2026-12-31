@@ -6629,14 +6629,87 @@ void moire_interference_grid() {
         printf("\n");
     }
 }
+static int truchet_next_prime(int *p) {
+    while (1) {
+        int val = (*p)++;
+        if (val < 2) continue;
+        int ok = 1;
+        for (int d = 2; d <= val / d; d++) {
+            if (val % d == 0) {
+                ok = 0;
+                break;
+            }
+        }
+        if (ok) return val;
+    }
+}
+// style: 1 = Star (*), 2 = Binary (0/1), 3 = Prime, 4 = Palindrome ('A'..)
+void truchet_tiles_grid() {
+    int tiles_y, tiles_x, tile_size, style;
+    printf("Enter vertical tile count (e.g. 4): ");
+    if (scanf("%d", &tiles_y) != 1) return;
+    printf("Enter horizontal tile count (e.g. 6): ");
+    if (scanf("%d", &tiles_x) != 1) return;
+    printf("Enter tile size (e.g. 3 or 4): ");
+    if (scanf("%d", &tile_size) != 1) return;
+    printf("Choose style (1: Star, 2: Binary, 3: Prime, 4: Palindrome): ");
+    if (scanf("%d", &style) != 1) return;
 
+    if (tiles_y < 2) tiles_y = 4;
+    if (tiles_x < 2) tiles_x = 6;
+    if (tile_size < 2) tile_size = 4;
+
+    int total_rows = tiles_y * tile_size;
+    int total_cols = tiles_x * tile_size;
+    int prime_val = 2;
+    int bin_val = 1;
+
+    for (int i = 0; i < total_rows; i++) {
+        int ti = i / tile_size;
+        int li = i % tile_size;
+
+        for (int j = 0; j < total_cols; j++) {
+            int tj = j / tile_size;
+            int lj = j % tile_size;
+
+            // دالة حتمية لتحديد اتجاه البلاطة (قطر رئيسي أو ثانوي)
+            int flip = ((ti * 7 + tj * 13 + ti * tj * 3) % 2 == 0);
+            int on_diagonal = flip ? (li == lj) : (li + lj == tile_size - 1);
+
+            if (on_diagonal) {
+                if (style == 1) {
+                    printf("%-3c", '*');
+                } else if (style == 2) {
+                    printf("%-3d", bin_val);
+                    bin_val = !bin_val;
+                } else if (style == 3) {
+                    printf("%-3d", truchet_next_prime(&prime_val));
+                } else if (style == 4) {
+                    int mid = total_cols / 2;
+                    int offset = mid - abs(j - mid);
+                    if (offset < 0) offset = 0;
+                    if (offset > 25) offset = 25;
+                    printf("%-3c", 'A' + offset);
+                } else {
+                    printf("%-3c", '*');
+                }
+            } else {
+                printf("   ");
+            }
+        }
+        if (style == 2) {
+            bin_val = i % 2;
+        }
+        printf("\n");
+    }
+}
 
 
 
 
 
 int main(){   
-    moire_interference_grid();
+    truchet_tiles_grid();
     main();
 
     
