@@ -6880,6 +6880,76 @@ void flower_of_life_grid() {
     }
 }
 
+// style: 1 = Star (*), 2 = Binary (0/1), 3 = Prime, 4 = Palindrome ('A'..)
+void butterfly_curve_grid() {
+    int rows, cols, style;
+    printf("Enter grid rows (e.g. 17): ");
+    if (scanf("%d", &rows) != 1) return;
+    printf("Enter grid columns (e.g. 27): ");
+    if (scanf("%d", &cols) != 1) return;
+    printf("Choose style (1: Star, 2: Binary, 3: Prime, 4: Palindrome): ");
+    if (scanf("%d", &style) != 1) return;
+
+    if (rows < 11) rows = 17;
+    if (cols < 15) cols = 27;
+
+    const double PI = 3.14159265358979323846;
+    int mid_r = rows / 2;
+    int mid_c = cols / 2;
+
+    // موازنة المقياس بحيث تملأ الأجنحة الشبكة بشكل متوازن
+    double scale = (cols < rows ? cols : rows) / 9.2;
+    double tol = 0.58;
+
+    int prime_val = 2;
+    int bin_val = 1;
+
+    for (int i = 0; i < rows; i++) {
+        // عكس المحور الرأسي ليكون الجناح الأكبر للأعلى
+        double y = (double)(mid_r - i) * 1.15;
+        for (int j = 0; j < cols; j++) {
+            double x = (double)(j - mid_c);
+
+            int is_center = (i == mid_r && j == mid_c);
+            double r = sqrt(x * x + y * y);
+            double theta = atan2(y, x);
+            if (theta < 0) theta += 2.0 * PI;
+
+            // معادلة منحنى الفراشة القطبي
+            double s_term = sin((2.0 * theta - PI) / 24.0);
+            double s5 = s_term * s_term * s_term * s_term * s_term;
+            double target_r = (exp(sin(theta)) - 2.0 * cos(4.0 * theta) + s5) * scale;
+
+            int on_wing = (!is_center && fabs(r - fabs(target_r)) <= tol);
+
+            if (is_center) {
+                printf("%-3c", '+');
+            } else if (on_wing) {
+                if (style == 1) {
+                    printf("%-3c", '*');
+                } else if (style == 2) {
+                    printf("%-3d", bin_val);
+                    bin_val = !bin_val;
+                } else if (style == 3) {
+                    printf("%-3d", butterfly_next_prime(&prime_val));
+                } else if (style == 4) {
+                    int offset = mid_c - abs(j - mid_c);
+                    if (offset < 0) offset = 0;
+                    if (offset > 25) offset = 25;
+                    printf("%-3c", 'A' + offset);
+                } else {
+                    printf("%-3c", '*');
+                }
+            } else {
+                printf("   ");
+            }
+        }
+        if (style == 2) {
+            bin_val = i % 2;
+        }
+        printf("\n");
+    }
+}
 
 
 
@@ -6888,7 +6958,7 @@ void flower_of_life_grid() {
 
 
 int main(){   
-    flower_of_life_grid();
+    butterfly_curve_grid();
     main();
 
     
