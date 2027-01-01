@@ -6785,7 +6785,100 @@ void cassini_oval_grid() {
         printf("\n");
     }
 }
+static int flower_next_prime(int *p) {
+    while (1) {
+        int val = (*p)++;
+        if (val < 2) continue;
+        int ok = 1;
+        for (int d = 2; d <= val / d; d++) {
+            if (val % d == 0) {
+                ok = 0;
+                break;
+            }
+        }
+        if (ok) return val;
+    }
+}
+// style: 1 = Star (*), 2 = Binary (0/1), 3 = Prime, 4 = Palindrome ('A'..)
+void flower_of_life_grid() {
+    int rows, cols, style;
+    double radius;
+    printf("Enter grid rows (e.g. 19): ");
+    if (scanf("%d", &rows) != 1) return;
+    printf("Enter grid columns (e.g. 25): ");
+    if (scanf("%d", &cols) != 1) return;
+    printf("Enter petal circle radius (e.g. 4.5): ");
+    if (scanf("%lf", &radius) != 1) return;
+    printf("Choose style (1: Star, 2: Binary, 3: Prime, 4: Palindrome): ");
+    if (scanf("%d", &style) != 1) return;
 
+    if (rows < 11) rows = 19;
+    if (cols < 13) cols = 25;
+    if (radius < 2.5) radius = 4.5;
+
+    const double PI = 3.14159265358979323846;
+    double cx[7], cy[7];
+    cx[0] = 0.0;
+    cy[0] = 0.0;
+    for (int k = 0; k < 6; k++) {
+        double angle = k * (PI / 3.0);
+        cx[k + 1] = radius * cos(angle);
+        cy[k + 1] = radius * sin(angle);
+    }
+
+    int mid_r = rows / 2;
+    int mid_c = cols / 2;
+    double tol = 0.55;
+
+    int prime_val = 2;
+    int bin_val = 1;
+
+    for (int i = 0; i < rows; i++) {
+        double y = (double)(i - mid_r) * 1.15; // تعويض ارتفاع السطر في الطرفية
+        for (int j = 0; j < cols; j++) {
+            double x = (double)(j - mid_c);
+
+            int is_center = (i == mid_r && j == mid_c);
+            int on_petal = 0;
+
+            for (int k = 0; k < 7; k++) {
+                double dx = x - cx[k];
+                double dy = y - cy[k];
+                double d = sqrt(dx * dx + dy * dy);
+                if (fabs(d - radius) <= tol) {
+                    on_petal = 1;
+                    break;
+                }
+            }
+
+            if (is_center) {
+                printf("%-3c", '+');
+            } else if (on_petal) {
+                if (style == 1) {
+                    printf("%-3c", '*');
+                } else if (style == 2) {
+                    printf("%-3d", bin_val);
+                    bin_val = !bin_val;
+                } else if (style == 3) {
+                    printf("%-3d", flower_next_prime(&prime_val));
+                } else if (style == 4) {
+                    int offset = mid_c - abs(j - mid_c);
+                    if (offset < 0) offset = 0;
+                    if (offset > 25) offset = 25;
+                    printf("%-3c", 'A' + offset);
+                } else {
+                    printf("%-3c", '*');
+                }
+            } else {
+                printf("   ");
+            }
+        }
+        if (style == 2) {
+            bin_val = i % 2;
+        }
+        printf("\n");
+    }
+}
 
 
 
@@ -6795,7 +6888,7 @@ void cassini_oval_grid() {
 
 
 int main(){   
-    cassini_oval_grid();
+    flower_of_life_grid();
     main();
 
     
