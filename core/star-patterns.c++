@@ -7048,7 +7048,106 @@ void spirograph_hypotrochoid_grid() {
         printf("\n");
     }
 }
+static int ftree_next_prime(int *p) {
+    while (1) {
+        int val = (*p)++;
+        if (val < 2) continue;
+        int ok = 1;
+        for (int d = 2; d <= val / d; d++) {
+            if (val % d == 0) {
+                ok = 0;
+                break;
+            }
+        }
+        if (ok) return val;
+    }
+}
+static void ftree_draw_line(int grid[60][80], int rows, int cols,double x1, double y1, double x2, double y2) {
+    int steps = (int)(fmax(fabs(x2 - x1), fabs(y2 - y1)) * 2.0) + 1;
+    for (int s = 0; s <= steps; s++) {
+        double t = (double)s / steps;
+        int c = (int)round(x1 + t * (x2 - x1));
+        int r = (int)round(y1 + t * (y2 - y1));
+        if (r >= 0 && r < rows && c >= 0 && c < cols) {
+            grid[r][c] = 1;
+        }
+    }
+}
+static void ftree_branch(int grid[60][80], int rows, int cols, double x, double y, double len, double angle, double spread, int depth) {
+    if (depth <= 0 || len < 1.0) return;
 
+    double x2 = x + len * cos(angle) * 1.25; // تعويض نسبة العرض للارتفاع في الطرفية
+    double y2 = y + len * sin(angle);
+
+    ftree_draw_line(grid, rows, cols, x, y, x2, y2);
+
+    ftree_branch(grid, rows, cols, x2, y2, len * 0.72, angle - spread, spread, depth - 1);
+    ftree_branch(grid, rows, cols, x2, y2, len * 0.72, angle + spread, spread, depth - 1);
+}
+// style: 1 = Star (*), 2 = Binary (0/1), 3 = Prime, 4 = Palindrome ('A'..)
+void fractal_tree_grid() {
+    int rows, cols, depth, style;
+    double angle_deg;
+    printf("Enter grid rows (e.g. 20): ");
+    if (scanf("%d", &rows) != 1) return;
+    printf("Enter grid columns (e.g. 31): ");
+    if (scanf("%d", &cols) != 1) return;
+    printf("Enter recursion depth (e.g. 5 or 6): ");
+    if (scanf("%d", &depth) != 1) return;
+    printf("Enter branch angle in degrees (e.g. 28): ");
+    if (scanf("%lf", &angle_deg) != 1) return;
+    printf("Choose style (1: Star, 2: Binary, 3: Prime, 4: Palindrome): ");
+    if (scanf("%d", &style) != 1) return;
+
+    if (rows < 12) rows = 20;
+    if (cols < 17) cols = 31;
+    if (rows > 60) rows = 60;
+    if (cols > 80) cols = 80;
+    if (depth < 1) depth = 5;
+    if (depth > 8) depth = 8;
+
+    const double PI = 3.14159265358979323846;
+    double spread = angle_deg * (PI / 180.0);
+
+    int grid[60][80] = {0};
+    double start_x = (double)(cols / 2);
+    double start_y = (double)(rows - 1);
+    double initial_len = rows * 0.28;
+
+    ftree_branch(grid, rows, cols, start_x, start_y, initial_len, -PI / 2.0, spread, depth);
+
+    int mid_c = cols / 2;
+    int prime_val = 2;
+    int bin_val = 1;
+
+    for (int i = 0; i < rows; i++) {
+        for (int j = 0; j < cols; j++) {
+            if (grid[i][j]) {
+                if (style == 1) {
+                    printf("%-3c", '*');
+                } else if (style == 2) {
+                    printf("%-3d", bin_val);
+                    bin_val = !bin_val;
+                } else if (style == 3) {
+                    printf("%-3d", ftree_next_prime(&prime_val));
+                } else if (style == 4) {
+                    int offset = mid_c - abs(j - mid_c);
+                    if (offset < 0) offset = 0;
+                    if (offset > 25) offset = 25;
+                    printf("%-3c", 'A' + offset);
+                } else {
+                    printf("%-3c", '*');
+                }
+            } else {
+                printf("   ");
+            }
+        }
+        if (style == 2) {
+            bin_val = i % 2;
+        }
+        printf("\n");
+    }
+}
 
 
 
@@ -7060,7 +7159,7 @@ void spirograph_hypotrochoid_grid() {
 
 
 int main(){   
-    spirograph_hypotrochoid_grid();
+    fractal_tree_grid();
     main();
 
     
